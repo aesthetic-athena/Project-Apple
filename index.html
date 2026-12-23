@@ -541,6 +541,30 @@
         box-shadow: none; border: none;
       }
     }
+    /* 手機螢幕專用：預設放大跨頁，支援左右滑動觀看（不影響列印 PDF） */
+@media screen and (max-width: 768px) {
+  .spread-stage,
+  .spread-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-snap-type: x mandatory;
+    justify-content: flex-start !important; /* 避免放大後左邊被切掉滑不到 */
+  }
+
+  .book-spread,
+  .spread {
+    width: 190vw !important;      /* 兩頁總寬度：單頁大約佔滿整個手機螢幕 */
+    min-width: 680px !important;  /* 確保字體與方眼格夠大、好閱讀 */
+    max-width: none !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 讓左右兩頁滑動時有輕微的吸附感（翻頁更順） */
+  .book-spread > *,
+  .spread > * {
+    scroll-snap-align: start;
+  }
+}
   </style>
 </head>
 <body>
