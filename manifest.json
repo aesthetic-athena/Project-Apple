@@ -1,0 +1,19 @@
+{
+  "name": "Project Apple",
+  "short_name": "Project Apple",
+  "description": "20x20 cm Japanese Techo pregnancy journal (offline-ready)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6EE",
+  "theme_color": "#FAF6EE",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

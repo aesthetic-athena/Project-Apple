@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Project Apple v1.1.1</title>
+
+  <!-- PWA Offline Wiring & Icons -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#FAF6EE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Project Apple" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF6EE'/%3E%3Cpath d='M16 0v64M32 0v64M48 0v64M0 16h64M0 32h64M0 48h64' stroke='%23E6DEC8' stroke-width='1'/%3E%3Cpath d='M32 22c0-5 2-9 5-11' fill='none' stroke='%235C4938' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M33 18c4-6 10-6 12-3-3 4-9 5-12 3z' fill='%239BAE8C' stroke='%233E3832' stroke-width='1.5'/%3E%3Cpath d='M32 22c-5-4-14-3-17 6-3 9 2 21 10 23 3 1 5-1 7-2 2 1 4 3 7 2 8-2 13-14 10-23-3-9-12-10-17-6z' fill='%23BA4E41' stroke='%233E3832' stroke-width='2'/%3E%3C/svg%3E" />
+
+  <!-- Optional Google Fonts CSS only (graceful local fallback offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=LXGW+WenKai+TC:wght@400;700&display=swap" />
+
+  <style>
+    :root {
+      --desk: #EAE3D5;
+      --paper: #FAF6EE;
+      --paper-card: #FFFCF7;
+      --grid-line: rgba(154, 144, 128, 0.22);
+      --dot-color: rgba(145, 134, 118, 0.36);
+      --ink: #3E3832;
+      --ink-muted: #72675B;
+      --ink-faint: #A3998B;
+      --border: #DCD3C3;
+      --border-soft: #E9E2D4;
+
+      /* Trimester Palettes */
+      --t1: #9BAE8C; --t1-deep: #5E7351; --t1-soft: #EEF2EB; --t1-sub: #E2C8C5;
+      --t2: #B9BD62; --t2-deep: #787C2A; --t2-soft: #F5F6E6; --t2-sub: #D6A84E;
+      --t3: #BA4E41; --t3-deep: #943A2F; --t3-soft: #F7E8E5; --t3-sub: #B9936C;
+
+      /* Travel Accents */
+      --tk-crimson: #9E232B; --tk-gold: #B59457;
+      --cruise-blue: #2C4A6E; --cruise-mist: #8FB0C9; --cruise-coral: #C85A4A;
+      --kraft: #A8825C; --butter: #FBF4DB; --vermilion: #BA4E41;
+
+      /* Fonts */
+      --font-zh: "LXGW WenKai TC", "PingFang TC", "Noto Serif TC", "Kaiti TC", serif;
+      --font-en: "Lora", Georgia, "Times New Roman", serif;
+      --font-hand: "Caveat", "LXGW WenKai TC", cursive;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --font-ui: "LXGW WenKai TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(62, 56, 50, 0.06);
+      --shadow-md: 0 10px 28px rgba(62, 56, 50, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; background: var(--desk); color: var(--ink);
+      font-family: var(--font-ui); font-size: 14.5px; line-height: 1.5;
+      overflow-x: hidden;
+    }
+    html[data-lang="en"] body { font-family: var(--font-en); }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    /* Invisible-unless-triggered fatal recovery bar */
+    #fatal-bar {
+      display: none; position: fixed; inset: 0 0 auto 0; z-index: 9999;
+      background: #943A2F; color: #FAF6EE; padding: 10px 14px; font-size: 13px;
+      align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+    #fatal-bar.show { display: flex; }
+
+    /* Header & Navigation */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(250, 246, 238, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 9px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--t3-soft); border: 1px solid rgba(186, 78, 65, 0.25);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
+    .hdr-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .desktop-nav { display: none; align-items: center; gap: 4px; }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px; border: 1px solid transparent;
+      background: transparent; color: var(--ink-muted); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav-btn:hover { background: var(--border-soft); color: var(--ink); }
+    .nav-btn.active { background: var(--ink); color: var(--paper); }
+
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--paper-card);
+      color: var(--ink-muted); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--border-soft); color: var(--ink); }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(250, 246, 238, 0.98); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 5px 5px calc(5px + env(safe-area-inset-bottom, 0px));
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-height: 46px; border: none; background: transparent;
+      color: var(--ink-muted); font-size: 10.5px; font-weight: 700;
+      border-radius: 10px; cursor: pointer;
+    }
+    .bnav-btn.active { background: var(--t3-soft); color: var(--t3-deep); }
+
+    @media (min-width: 820px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none; }
+      .app-main { padding-bottom: 44px !important; }
+    }
+
+    /* Main Container & Cards */
+    .app-main { max-width: 1120px; margin: 0 auto; padding: 14px 12px 92px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .col { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
+
+    .card {
+      background: var(--paper-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow-sm);
+    }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .card-title { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 700; margin: 0; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 2.5px 9px; border-radius: 999px;
+      background: var(--border-soft); color: var(--ink-muted); white-space: nowrap;
+    }
+    .badge.t0 { background: #F4EAD6; color: #7C5C2E; }
+    .badge.t1 { background: var(--t1-soft); color: var(--t1-deep); }
+    .badge.t2 { background: var(--t2-soft); color: var(--t2-deep); }
+    .badge.t3 { background: var(--t3-soft); color: var(--t3-deep); }
+    .badge.travel { background: rgba(181, 148, 87, 0.16); color: #6B4D18; }
+    .badge.ok { background: var(--t1-soft); color: var(--t1-deep); }
+    .badge.warn { background: #FBF4DB; color: #7A5C18; }
+
+    /* Controls */
+    .seg {
+      display: inline-flex; padding: 2.5px; border-radius: 999px;
+      background: var(--border-soft); border: 1px solid var(--border); gap: 2px; flex-wrap: wrap;
+    }
+    .seg.rect { border-radius: 10px; }
+    .seg button {
+      border: none; background: transparent; color: var(--ink-muted);
+      font-size: 11.2px; font-weight: 700; padding: 4.5px 9.5px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; min-height: 29px;
+    }
+    .seg.rect button { border-radius: 7px; }
+    .seg button.active { background: var(--paper-card); color: var(--ink); box-shadow: 0 1px 3px rgba(62, 56, 50, 0.12); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 36px; padding: 6px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--paper); color: var(--ink);
+      font-size: 12.2px; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--border-soft); }
+    .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .btn.fuji { background: var(--t3); color: #FFF; border-color: var(--t3); }
+    .btn.sm { min-height: 30px; padding: 4px 10px; font-size: 11.4px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-row { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    @media (min-width: 580px) {
+      .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+      .field-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    label.fl {
+      font-size: 11.5px; font-weight: 700; color: var(--ink-muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+      width: 100%; padding: 8.5px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--paper); font-size: 13.4px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t1-deep); background: #FFFDF9; }
+    textarea { min-height: 88px; resize: vertical; line-height: 1.6; }
+    input[type="range"] { width: 100%; accent-color: var(--t1-deep); cursor: pointer; }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      min-height: 31px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--paper);
+      color: var(--ink-muted); font-size: 11.4px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--t1-soft); border-color: var(--t1); color: var(--t1-deep); }
+
+    .switch-label { display: inline-flex; align-items: center; gap: 7px; font-size: 12.2px; font-weight: 700; cursor: pointer; }
+    .switch-label input { width: 16px; height: 16px; accent-color: var(--t1-deep); }
+    .muted-box {
+      padding: 8.5px 10px; border-radius: var(--radius-sm);
+      background: #F4EFE6; border: 1px dashed var(--border);
+      color: var(--ink-muted); font-size: 12.4px; font-style: italic;
+    }
+
+    /* Passive character count hint bar */
+    .hint-track { height: 5px; background: var(--border-soft); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .hint-fill { height: 100%; width: 0%; background: var(--t1); border-radius: 999px; transition: width 0.2s, background 0.2s; }
+    .hint-fill.warn { background: var(--t2-sub); }
+    .hint-fill.over { background: var(--t3); }
+    .hint-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+
+    /* Week strip */
+    .week-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; scrollbar-width: thin; }
+    .wk-pill {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+      min-height: 33px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--paper);
+      color: var(--ink-muted); font-size: 11.4px; font-weight: 700; cursor: pointer;
+    }
+    .wk-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--t1); }
+    .wk-pill.t0 .dot { background: var(--kraft); }
+    .wk-pill.t2 .dot { background: var(--t2); }
+    .wk-pill.t3 .dot { background: var(--t3); }
+    .wk-pill.travel { border-color: var(--tk-gold); }
+    .wk-pill.filled { border-color: var(--t1); }
+    .wk-pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    /* Photo & Stop Editors */
+    .photo-list { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+    .photo-item {
+      display: grid; grid-template-columns: 72px 1fr; gap: 9px;
+      padding: 9px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--paper); align-items: start;
+    }
+    .photo-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #EAE2D3; }
+    .stop-row {
+      display: grid; grid-template-columns: 62px 1fr auto; gap: 6px;
+      align-items: center; padding: 6px 8px; border: 1px solid var(--border-soft);
+      border-radius: 8px; background: var(--paper);
+    }
+
+    /* Preview Stage (200mm x 200mm) */
+    .preview-bar {
+      background: var(--paper-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 12px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between;
+    }
+    .pb-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .spread-viewport {
+      width: 100%; overflow-x: auto; padding: 12px 4px 28px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .spread-scaler { transform-origin: top center; }
+    .book-spread {
+      display: flex; background: #E2DACB; box-shadow: var(--shadow-md);
+      border-radius: 3px; position: relative;
+    }
+    .book-spread.flipped { flex-direction: row-reverse; }
+
+    .book-page {
+      width: 200mm; height: 200mm; background-color: var(--paper);
+      position: relative; overflow: hidden; flex-shrink: 0; color: var(--ink);
+    }
+    .book-page.paper-grid {
+      background-image:
+        linear-gradient(to right, var(--grid-line) 0.24mm, transparent 0.24mm),
+        linear-gradient(to bottom, var(--grid-line) 0.24mm, transparent 0.24mm);
+      background-size: 3.7mm 3.7mm;
+    }
+    .book-page.paper-dot {
+      background-image: radial-gradient(var(--dot-color) 0.34mm, transparent 0.34mm);
+      background-size: 4mm 4mm;
+    }
+    .book-page.paper-blank { background-image: none; }
+    .book-page.left-page {
+      border-right: 1px solid rgba(62, 56, 50, 0.14);
+      box-shadow: inset -12px 0 18px -12px rgba(62, 56, 50, 0.16);
+    }
+    .book-page.right-page { box-shadow: inset 12px 0 18px -12px rgba(62, 56, 50, 0.14); }
+    .book-page.ed-zh { font-family: var(--font-zh); }
+    .book-page.ed-en { font-family: var(--font-en); }
+
+    .page-safe {
+      position: absolute; inset: 11mm;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .bp-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 5mm;
+      padding-bottom: 2.6mm; border-bottom: 1px solid rgba(62, 56, 50, 0.18); margin-bottom: 2.6mm;
+      flex-shrink: 0;
+    }
+    .bp-plu {
+      display: inline-flex; flex-direction: column; align-items: center;
+      border: 1.4px solid var(--accent); border-radius: 999px;
+      padding: 1.1mm 4.2mm; background: var(--paper-card); line-height: 1.15;
+    }
+    .bp-plu small { font-size: 5.8pt; letter-spacing: 0.08em; color: var(--ink-muted); font-family: var(--font-mono); }
+    .bp-plu strong { font-size: 10pt; font-family: var(--font-mono); }
+    .bp-meta-r { text-align: right; font-size: 7.4pt; color: var(--ink-muted); line-height: 1.32; }
+    .bp-meta-r strong { display: block; font-size: 9.6pt; color: var(--ink); }
+
+    .bp-sub {
+      font-size: 7.6pt; color: var(--ink-muted); font-style: italic;
+      background: var(--accent-soft); border-left: 2.4px solid var(--accent);
+      padding: 1.2mm 2.8mm; border-radius: 1.4mm; margin-bottom: 2.4mm; flex-shrink: 0;
+    }
+    .bp-trip-banner {
+      display: flex; align-items: center; gap: 2.5mm; padding: 1.6mm 2.6mm;
+      border: 1px dashed var(--kraft); border-radius: 2mm;
+      background: rgba(251, 244, 219, 0.72); font-size: 7.1pt; margin-bottom: 2.4mm; flex-shrink: 0;
+    }
+    .bp-travel-hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 2.5mm;
+      padding: 2mm 2.6mm; border: 1px dashed var(--accent); border-radius: 2mm;
+      background: rgba(255, 252, 247, 0.92); margin-bottom: 2.4mm; flex-shrink: 0;
+    }
+    .bp-travel-hero svg { display: block; flex-shrink: 0; }
+    .bp-route-strip {
+      position: relative; display: flex; align-items: center; justify-content: space-between;
+      gap: 1.5mm; padding: 1.4mm 1mm; margin-bottom: 2.4mm; flex-shrink: 0;
+    }
+    .bp-route-line {
+      position: absolute; left: 8mm; right: 8mm; top: 5.2mm;
+      border-top: 1.4px dashed var(--accent); opacity: 0.55; z-index: 0;
+    }
+    .bp-route-node {
+      position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.4mm;
+      background: var(--paper); padding: 0.6mm 1.5mm; border-radius: 1.4mm;
+      border: 1px solid rgba(62, 56, 50, 0.14); font-size: 5.6pt; font-weight: 700;
+    }
+    .bp-route-node svg { width: 22px; height: 22px; display: block; }
+
+    .bp-baby-card {
+      position: relative; display: flex; align-items: center; gap: 3mm;
+      padding: 2.4mm 2.8mm; border: 1px solid var(--border); border-radius: 2.2mm;
+      background: rgba(255, 252, 247, 0.88); margin-bottom: 2.4mm; flex-shrink: 0;
+    }
+    .bp-washi {
+      position: absolute; top: -2.2mm; left: 50%; width: 22mm; height: 4.2mm;
+      transform: translateX(-50%) rotate(-1.5deg); background: var(--accent); opacity: 0.34;
+      clip-path: polygon(2% 0%, 98% 4%, 95% 28%, 99% 54%, 94% 78%, 98% 100%, 2% 96%, 6% 72%, 1% 46%, 5% 22%);
+    }
+    .bp-washi.striped {
+      background: repeating-linear-gradient(-45deg, rgba(44,74,110,0.52), rgba(44,74,110,0.52) 4px, rgba(255,255,255,0.75) 4px, rgba(255,255,255,0.75) 8px);
+      opacity: 0.9;
+    }
+    .bp-apple-art { display: flex; align-items: center; gap: 1.8mm; flex-shrink: 0; }
+    .apple-grid-20 {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8mm;
+      padding: 1.2mm; border: 1px solid var(--border); border-radius: 1.6mm; background: #FFFDF8;
+    }
+    .apple-slot { width: 4.8mm; height: 4.8mm; display: flex; align-items: center; justify-content: center; }
+    .bp-dev { flex: 1; min-width: 0; font-size: 7.2pt; line-height: 1.44; }
+    .bp-dev-def { color: var(--ink-muted); font-style: italic; margin-bottom: 0.8mm; }
+    .bp-stamp {
+      display: inline-block; margin-top: 1mm; padding: 0.45mm 2.2mm;
+      border: 1.2px solid var(--vermilion); color: var(--vermilion);
+      border-radius: 1.2mm; font-size: 6.2pt; font-weight: 700; transform: rotate(-1.6deg);
+    }
+
+    .bp-cond {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 1.6mm;
+      font-size: 6.8pt; color: var(--ink-muted); padding-bottom: 2mm;
+      border-bottom: 1px dotted var(--border); margin-bottom: 2.4mm; flex-shrink: 0;
+    }
+    .bp-tag { padding: 0.35mm 1.8mm; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 6.3pt; }
+    .bp-weight {
+      margin-left: auto; padding: 0.45mm 2.2mm; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--paper-card); color: var(--ink);
+      font-size: 6.6pt; font-weight: 700; font-family: var(--font-mono);
+    }
+    .bp-diary {
+      flex: 1; min-height: 0; overflow: hidden;
+      font-size: 9.2pt; line-height: 1.64; white-space: pre-wrap; word-break: break-word;
+    }
+    .book-page.ed-en .bp-diary { font-size: 8.5pt; line-height: 1.4; }
+    .bp-sticky {
+      position: relative; margin-top: 2.2mm; padding: 2.8mm 3.6mm 2.2mm;
+      background: var(--butter); border: 1px solid #E5D49B; border-radius: 1.4mm;
+      font-size: 7.5pt; line-height: 1.42; transform: rotate(-0.7deg);
+      box-shadow: 1px 2px 5px rgba(62, 56, 50, 0.08); flex-shrink: 0;
+    }
+    .book-page.ed-en .bp-sticky { font-family: var(--font-hand); font-size: 10.6pt; line-height: 1.22; }
+    .bp-clip { position: absolute; top: -3.2mm; left: 4.5mm; }
+    .bp-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 2mm; padding-top: 1.2mm; border-top: 1px solid rgba(62, 56, 50, 0.12);
+      font-size: 6.5pt; color: var(--ink-faint); font-family: var(--font-mono); flex-shrink: 0;
+    }
+
+    .bp-ticket {
+      border: 1.2px solid var(--accent); border-radius: 2mm; overflow: hidden;
+      background: #FCF9F1; margin-bottom: 2.6mm; flex-shrink: 0;
+    }
+    .bp-ticket-hd {
+      background: var(--accent); color: #FAF6EE; padding: 1.2mm 2.6mm;
+      display: flex; justify-content: space-between; font-size: 6pt; font-weight: 700;
+      font-family: var(--font-mono); letter-spacing: 0.06em;
+    }
+    .bp-ticket-body {
+      padding: 1.8mm 2.6mm; display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 2.5mm; font-size: 6.4pt;
+    }
+    .bp-ticket-row { display: flex; align-items: center; gap: 1.2mm; }
+    .bp-ticket-row svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .bp-ticket-note { grid-column: 1 / -1; font-size: 5.5pt; color: var(--ink-muted); border-top: 1px dotted var(--border); padding-top: 0.8mm; }
+
+    .bp-lny-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; margin-bottom: 2.6mm; flex-shrink: 0; }
+    .bp-lny-box {
+      border: 1px dashed rgba(158,35,43,0.45); border-radius: 1.5mm; padding: 1.4mm;
+      background: rgba(242,223,220,0.28); text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 0.6mm; font-size: 5.8pt;
+    }
+    .bp-lny-box svg { width: 26px; height: 26px; }
+
+    .bp-photos { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3.5mm; min-height: 0; }
+    .bp-photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; align-items: center; }
+    .bp-photo-grid.cnt-1 { grid-template-columns: 1fr; }
+    .bp-pframe {
+      position: relative; background: #FFF; padding: 2.2mm;
+      border: 1px solid #E4DCCE; box-shadow: 0 3px 10px rgba(62, 56, 50, 0.12);
+    }
+    .bp-pframe.style-polaroid { padding-bottom: 5mm; }
+    .bp-pframe.style-stamp { border: 2px dotted #C6B9A4; background: #FFFCF7; }
+    .bp-pframe img { width: 100%; height: 42mm; object-fit: cover; display: block; }
+    .bp-pframe.fit-contain img { object-fit: contain; background: #F4EFE6; }
+    .bp-photo-grid.cnt-1 .bp-pframe img { height: 76mm; }
+    .bp-pcap { margin-top: 1.2mm; font-size: 6.6pt; color: var(--ink-muted); text-align: center; }
+
+    .bp-papa {
+      margin-top: 2.4mm; padding: 2.4mm 3.4mm; border: 1px dashed var(--border);
+      border-radius: 2mm; background: rgba(255, 252, 247, 0.82); font-size: 7.4pt; flex-shrink: 0;
+    }
+    .bp-papa small { display: block; font-size: 6.2pt; color: var(--ink-muted); margin-bottom: 0.6mm; }
+
+    .memo-sheet {
+      width: 185mm; min-height: 82mm; background: #FFFCF5; border: 1px solid var(--border);
+      box-shadow: var(--shadow-md); padding: 8mm 10mm;
+      background-image: linear-gradient(to bottom, transparent 94%, rgba(226, 221, 210, 0.6) 95%);
+      background-size: 100% 7mm;
+    }
+    .memo-badge {
+      display: inline-block; font-size: 7pt; font-weight: 700; color: var(--vermilion);
+      border: 1px solid var(--vermilion); padding: 0.4mm 2.8mm; border-radius: 999px; margin-bottom: 2.4mm;
+    }
+    .memo-text { font-size: 8.8pt; line-height: 1.68; white-space: pre-wrap; }
+
+    /* Cover, Spine, Back & Timeline */
+    .cover-wrap { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+    .cover-mini {
+      width: 196px; height: 196px; background: var(--paper); border: 1px solid var(--border);
+      box-shadow: var(--shadow-md); border-radius: 4px; padding: 15px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center;
+    }
+    .spine-mini {
+      width: 24px; height: 196px; background: #F0E9DC; border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm); border-radius: 2px;
+      writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center;
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--ink-muted);
+    }
+    .timeline-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 5px; margin-top: 8px; }
+    .tl-cell {
+      border: 1px solid var(--border); border-radius: 8px; padding: 5px 2px; text-align: center;
+      background: var(--paper); font-size: 10px; display: flex; flex-direction: column; align-items: center;
+      gap: 2px; cursor: pointer;
+    }
+    .tl-cell.skipped { border-style: dashed; color: var(--ink-faint); background: #F4EFE6; }
+    .tl-cell.included.t0 { border-color: var(--kraft); background: #F4EAD6; font-weight: 700; }
+    .tl-cell.included.t1 { border-color: var(--t1); background: var(--t1-soft); font-weight: 700; }
+    .tl-cell.included.t2 { border-color: var(--t2); background: var(--t2-soft); font-weight: 700; }
+    .tl-cell.included.t3 { border-color: var(--t3); background: var(--t3-soft); font-weight: 700; }
+    .tl-trans {
+      grid-column: span 2; border: 1px dashed var(--kraft); border-radius: 8px; padding: 4px;
+      font-size: 9.5px; color: var(--ink-muted); display: flex; align-items: center; justify-content: center;
+      text-align: center; background: rgba(251, 244, 219, 0.45);
+    }
+    .toc-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 4px; border-bottom: 1px solid var(--border-soft); font-size: 12.2px;
+    }
+    .toc-row:last-child { border-bottom: none; }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 80;
+      background: rgba(45, 39, 32, 0.48); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+      background: var(--paper-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; box-shadow: var(--shadow-md);
+    }
+    .toast {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: var(--paper); padding: 7px 15px; border-radius: 999px;
+      font-size: 12.4px; font-weight: 700; z-index: 120; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s; box-shadow: var(--shadow-md);
+    }
+    .toast.show { opacity: 1; }
+
+    /* Exact 200mm x 200mm Print CSS */
+    @page { size: 200mm 200mm; margin: 0; }
+    @media print {
+      body { background: #FFF; }
+      .app-header, .bottom-nav, .preview-bar, .toast, .modal-backdrop, #fatal-bar { display: none !important; }
+      .app-main { max-width: none; padding: 0; margin: 0; }
+      .tab-panel { display: none !important; }
+      #tab-preview { display: block !important; }
+      .spread-viewport { padding: 0; display: block; overflow: visible; }
+      .spread-scaler { transform: none !important; width: auto !important; height: auto !important; }
+      .book-spread { box-shadow: none; display: block; background: none; }
+      .book-page {
+        page-break-after: always; break-after: page;
+        box-shadow: none !important; border: none !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .memo-sheet {
+        width: 200mm; height: 200mm;
+        page-break-after: always; break-after: page;
+        box-shadow: none; border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="fatal-bar" role="alert">
+    <span id="fatal-msg"></span>
+    <button type="button" class="btn sm" id="fatal-reset" style="background:#FAF6EE;color:#943A2F;border:none;">Reset</button>
+  </div>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" id="brand-icon"></div>
+      <div>
+        <div class="brand-title" id="hdr-title">Project Apple</div>
+        <div class="brand-sub" id="hdr-sub">v1.1.1</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="seg" id="lang-seg">
+        <button type="button" data-lang="zh">繁中</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <div class="seg" id="priv-seg">
+        <button type="button" data-priv="private"></button>
+        <button type="button" data-priv="public"></button>
+      </div>
+      <button type="button" class="icon-btn" id="hdr-gear" aria-label="Settings"></button>
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <button type="button" class="nav-btn active" data-tab="log"></button>
+        <button type="button" class="nav-btn" data-tab="preview"></button>
+        <button type="button" class="nav-btn" data-tab="toc"></button>
+        <button type="button" class="nav-btn" data-tab="backup"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section id="tab-log" class="tab-panel active"><div class="col" id="log-col"></div></section>
+    <section id="tab-preview" class="tab-panel">
+      <div class="preview-bar" id="preview-bar"></div>
+      <div class="spread-viewport" id="spread-viewport"><div class="spread-scaler" id="spread-scaler"></div></div>
+    </section>
+    <section id="tab-toc" class="tab-panel"><div class="col" id="toc-col"></div></section>
+    <section id="tab-backup" class="tab-panel"><div class="col" id="backup-col"></div></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
+    <button type="button" class="bnav-btn active" data-tab="log"></button>
+    <button type="button" class="bnav-btn" data-tab="preview"></button>
+    <button type="button" class="bnav-btn" data-tab="toc"></button>
+    <button type="button" class="bnav-btn" data-tab="backup"></button>
+  </nav>
+
+  <div class="modal-backdrop" id="setup-modal"><div class="modal-card" id="setup-card"></div></div>
+  <div class="modal-backdrop" id="confirm-modal"><div class="modal-card" id="confirm-card"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =================================================================
+         1. VERSION, STORAGE KEYS & CENTRALIZED I18N (ZERO EMOJIS)
+         ================================================================= */
+      var APP_VERSION = "1.1.1";
+      var SW_CACHE_VERSION = "project-apple-v1.1.1";
+      var SCHEMA_VERSION = "1.1.1";
+      var LS_KEY = "project_apple_state_v1";
+      var IDB_NAME = "project_apple_photos_v1";
+
+      var I18N = {
+        zh: {
+          navLog: "日常紀錄",
+          navPreview: "跨頁預覽",
+          navToc: "書本目錄",
+          navBackup: "備份進版",
+          privLabel: "私藏",
+          pubLabel: "公開",
+          babyPh: "小蘋果",
+          p1Ph: "媽咪",
+          p2Ph: "爹地",
+          tri0: "序章 · 起源",
+          tri1: "第 1 孕期 · 花芽與小青果",
+          tri2: "第 2 孕期 · 日曬熟成期",
+          tri3: "第 3 孕期 · 秋收裝箱期",
+          harvestOpt: "Harvest Day 採收開箱",
+          harvestShort: "採收日",
+          noEt: "預產期未設定",
+          refSize: "參考尺寸：",
+          applesTall: "顆蘋果高",
+          applesHeavy: "顆蘋果重",
+          incAuto: "自動收錄",
+          incYes: "強制收錄",
+          incNo: "略過不印",
+          /* Setup Wizard */
+          wizTitle: "歡迎使用 Project Apple",
+          wizDesc: "已內建旅行主題包與 PWA 離線架構。所有個人資料與日記僅存於本機瀏覽器，不會上傳。",
+          wizSkip: "先跳過逛逛",
+          wizSave: "儲存並開始",
+          wizReopen: "開啟設定精靈",
+          settingsTitle: "專案設定與基準",
+          bookTitleZh: "書名 (繁中)",
+          bookTitleEn: "書名 (英文)",
+          babyZh: "寶寶小名 (繁中)",
+          babyEn: "寶寶小名 (英文)",
+          p1Zh: "家長一 (繁中)",
+          p1En: "家長一 (英文)",
+          p2Zh: "家長二 (繁中)",
+          p2En: "家長二 (英文)",
+          etLabel: "預產期 ET (選填)",
+          lmpLabel: "末次月經 LMP (選填)",
+          bwLabel: "孕前基準體重 kg (選填)",
+          bfLabel: "孕前體脂 % (僅參考)",
+          bfNote: "體脂僅作孕前參考備註；每週紀錄只記體重 (kg)。",
+          wmLabel: "書中體重顯示",
+          wmDelta: "只顯變化",
+          wmFull: "完整數字",
+          wmHidden: "書本隱藏",
+          paperLabel: "紙張底紋",
+          paperGrid: "淡方眼 3.7mm",
+          paperDot: "淡點陣",
+          paperBlank: "素棉紙",
+          /* Daily Log */
+          tripTitle: "出差／小旅行開關",
+          tripOn: "已開啟",
+          tripOff: "關閉",
+          tripRoute: "路線 / 城市",
+          tripRoutePh: "例如 BER - DRS",
+          tripLabel: "短標題",
+          tripLabelPh: "短期出差 / 小旅行",
+          tripNote: "一句備註",
+          tripNotePh: "寫下這趟小插曲",
+          tripHint: "平常日常週關閉；有短程移動時開啟即可加上行李箱貼紙。",
+          travelDateLbl: "日期",
+          travelCityLbl: "站點 / 港口",
+          travelIconLbl: "紀念章圖示",
+          travelSeatLbl: "座位",
+          travelDrinkLbl: "飲品",
+          travelNoteRef: "參考航次停靠港可依確認信自由修改。",
+          retSticker: "返程小貼紙：TPE → BER · 2027.03.06",
+          tkTitleRail: "高鐵紀念票根 · 2027",
+          tkTitleCruise: "AIDAblu 船票 · 2027",
+          tkTitleFlight: "土航商務艙登機證 · 2027",
+          dualBookTitle: "德台雙手冊紀錄",
+          deBook: "德國 Mutterpass",
+          twBook: "台灣孕婦健康手冊",
+          bookNotePh: "產檢備註",
+          scaleTitle: "蘋果量尺控制（1 顆 ≈ 7.5 cm / 180 g）",
+          scaleH: "幾顆蘋果高",
+          scaleW: "幾顆蘋果重",
+          devTitle: "寶寶發展進度",
+          devReset: "恢復預設",
+          devUseDef: "沿用預設",
+          devBoth: "保留＋實況",
+          devReplace: "改寫實況",
+          devActLabel: "實況更新",
+          devActPh: "填寫實際產檢或胎動觀察…",
+          devStampLabel: "朱紅章短標 (選填)",
+          devStampPh: "例如 產檢確認",
+          bodyTitle: "体調ログ · 身體與體重",
+          energyLabel: "本週電力",
+          nauseaLabel: "噁心 / 孕吐",
+          nauNone: "無",
+          nauMild: "微反胃",
+          nauCount: "記錄次數",
+          napLabel: "每日午睡 (小時)",
+          symLabel: "症狀快選小貼紙",
+          symAddPh: "新增自訂貼紙…",
+          symAddBtn: "加入",
+          craveLabel: "想吃",
+          averseLabel: "怕味",
+          checkupLabel: "產檢備忘",
+          weightCardTitle: "本週體重 (kg)",
+          vsPre: "較孕前：",
+          vsLast: "較上次：",
+          diaryTitle: "本週主日記",
+          diaryPh: "自由寫下心情與故事，寫多寫少都會自動排版…",
+          unitChars: "字",
+          hintOk: "版面舒朗",
+          hintWarn: "接近滿頁，成書時微調間距",
+          hintOver: "字滿了，成書自動夾入 p.2 便條紙",
+          stickyTitle: "私密便利貼（付箋紙）",
+          stickyPriv: "僅私藏版顯示",
+          stickyPh: "公開版會自動隱藏…",
+          papaTitle: "另一半的小角落",
+          papaPh: "留一句話給寶寶…",
+          photosTitle: "本週照片 (最多 3 張)",
+          uploadBtn: "上傳照片",
+          noPhotos: "尚未上傳照片，會自動壓縮並存於本機。",
+          capPh: "簡短圖說…",
+          framePolaroid: "拍立得",
+          frameStamp: "郵票框",
+          fitCover: "填滿裁切",
+          fitContain: "完整顯示",
+          delBtn: "刪除",
+          /* Harvest Day */
+          hvTitle: "Harvest Day 採收開箱特輯",
+          hvName: "寶寶名稱 / 小名",
+          hvDate: "出生日期",
+          hvTime: "出生時間",
+          hvLoc: "地點 / 醫院",
+          hvWt: "體重 (g)",
+          hvHt: "身長 (cm)",
+          hvHead: "頭圍 (cm)",
+          hvWeather: "當天氣溫 / 天氣",
+          hvNote: "開箱短記",
+          hvWelcome: "給寶寶的第一句話",
+          hvManifest: "官方採收驗收單",
+          hvSign: "簽收",
+          /* Preview */
+          pvSpread: "雙頁",
+          pvSingle: "單頁",
+          pvFlipLR: "左文右圖",
+          pvFlipRL: "左圖右文",
+          ovOk: "舒朗",
+          ovT1: "微縮間距",
+          ovT2: "微幅縮字",
+          ovT3: "自動 p.2",
+          memoBadge: "差し込みメモ",
+          contCue: "… (續下頁 p.2)",
+          noPhotoBook: "本週無照片（留白頁）",
+          printBtn: "列印 / PDF",
+          /* Index & Cover */
+          coverTitle: "書封、書背與封底預覽",
+          backBlurb: "沒有說教與正確廢話，只有真實的等待與日常。",
+          tocCountTitle: "全書頁數估算",
+          tocCountDesc: "收錄孕期週數：{n} 週（含固定頁共 {r} 頁，補白至 {p} 頁 / 4 的倍數）。",
+          mapTitle: "43 格果園時間軸",
+          transNote: "W01–W03 · 悄悄醞釀",
+          divTitle: "三個孕期章節扉頁",
+          curveTitle: "母嬰雙軌成長曲線",
+          curveBaby: "寶寶蘋果重量",
+          curveMom: "媽咪體重軌跡",
+          incListTitle: "跳週目錄（可勾選收錄）",
+          restLabel: "休耕充電",
+          /* Offline PWA Card */
+          pwaTitle: "離線 App 套件 (PWA)",
+          pwaStatusReady: "離線快取已就緒",
+          pwaStatusOffline: "目前離線模式（本機資料正常讀寫）",
+          pwaStatusNoSw: "尚未偵測到 sw.js（本機日記仍可離線保存，請上傳下方 3 個檔案啟用斷網開啟）",
+          pwaStatusPreview: "預覽／本機模式（部署至 HTTPS 後自動啟用離線快取）",
+          pwaDlSw: "下載 sw.js",
+          pwaDlManifest: "下載 manifest.json",
+          pwaDlIcon: "下載 icon.svg",
+          pwaNote: "受瀏覽器安全限制，Service Worker（sw.js）必須與 index.html 放在同一層才能離線開啟；未來更新 APP_VERSION 時記得同步重新下載覆蓋 sw.js。",
+          /* Backup & Changelog */
+          changelogTitle: "版本更新紀錄",
+          changelogV100: "v1.0.0 — 核心手帳架構、雙語字典、蘋果量尺與 20 格紅章、純 JS ZIP 備份。",
+          changelogV110: "v1.1.0 — 方案 A 完整旅行主題包（W00 紐約、W12–W13 土航春節、W14–W15 中國四城高鐵、W16 返程、W20–W21 AIDAblu 郵輪）。",
+          changelogV111: "v1.1.1 — 內建 PWA 離線註冊、資料 URI 圖示、與一鍵下載 sw.js / manifest.json / icon.svg 配套卡片。",
+          backupTitle: "資料匯出與還原",
+          photosSaved: "已儲存照片：",
+          exclPriv: "匯出時排除私密便利貼與體重（適合 AI 校對／翻譯）",
+          expJson: "匯出輕量 JSON",
+          expZip: "匯出完整備份 ZIP",
+          impBtn: "匯入 JSON 或 ZIP",
+          clearBtn: "清除本機全部資料",
+          clearTitle: "確認清除資料",
+          clearDesc: "此動作將清空本機所有日記與照片紀錄，請先匯出備份。",
+          clearSecond: "最後確認：真的要清除全部本機資料嗎？",
+          cancel: "取消",
+          nextConfirm: "下一步確認",
+          confirmClear: "確認清除",
+          impTitle: "選擇還原方式",
+          impMerge: "合併缺少週次",
+          impReplace: "完整覆蓋還原",
+          impInfo: "偵測到 {w} 週資料與 {p} 張照片。",
+          /* Toasts */
+          tSaved: "已儲存",
+          tPhotoAdd: "照片已加入",
+          tDownloaded: "已下載 {f}",
+          tExpJson: "已匯出 JSON",
+          tExpZip: "已匯出 ZIP",
+          tZipFail: "ZIP 建立失敗，請改用 JSON",
+          tImpOk: "已完成還原",
+          tImpFail: "讀取失敗",
+          tCleared: "已清除全部資料"
+        },
+        en: {
+          navLog: "Log",
+          navPreview: "Spread",
+          navToc: "Index",
+          navBackup: "Backup",
+          privLabel: "Priv",
+          pubLabel: "Pub",
+          babyPh: "Little Apple",
+          p1Ph: "Mommy",
+          p2Ph: "Daddy",
+          tri0: "Origin",
+          tri1: "T1 · Blossom & Sprout",
+          tri2: "T2 · Orchard Growing",
+          tri3: "T3 · Harvest Ready",
+          harvestOpt: "Harvest Day Special",
+          harvestShort: "Harvest",
+          noEt: "Due date not set",
+          refSize: "Ref. size: ",
+          applesTall: "apples tall",
+          applesHeavy: "apples heavy",
+          incAuto: "Auto",
+          incYes: "Include",
+          incNo: "Skip",
+          /* Setup Wizard */
+          wizTitle: "Welcome to Project Apple",
+          wizDesc: "Pre-loaded with the travel theme pack and PWA offline wiring. All personal entries stay locally in your browser.",
+          wizSkip: "Skip for now",
+          wizSave: "Save & Start",
+          wizReopen: "Open Setup Wizard",
+          settingsTitle: "Settings & Baseline",
+          bookTitleZh: "Book Title (ZH)",
+          bookTitleEn: "Book Title (EN)",
+          babyZh: "Baby Nickname (ZH)",
+          babyEn: "Baby Nickname (EN)",
+          p1Zh: "Parent 1 (ZH)",
+          p1En: "Parent 1 (EN)",
+          p2Zh: "Parent 2 (ZH)",
+          p2En: "Parent 2 (EN)",
+          etLabel: "Due Date ET (opt.)",
+          lmpLabel: "LMP Date (opt.)",
+          bwLabel: "Pre-preg Weight kg (opt.)",
+          bfLabel: "Pre-preg Body Fat % (ref.)",
+          bfNote: "Body fat is a pre-pregnancy reference note only; weekly logs track weight (kg).",
+          wmLabel: "Book Weight Display",
+          wmDelta: "Delta Only",
+          wmFull: "Full Number",
+          wmHidden: "Hidden",
+          paperLabel: "Paper Texture",
+          paperGrid: "3.7mm Grid",
+          paperDot: "Dot Grid",
+          paperBlank: "Plain Cotton",
+          /* Daily Log */
+          tripTitle: "Short-Trip / Business Trip Toggle",
+          tripOn: "On",
+          tripOff: "Off",
+          tripRoute: "Route / City",
+          tripRoutePh: "e.g. BER - DRS",
+          tripLabel: "Short Label",
+          tripLabelPh: "Short Trip",
+          tripNote: "One-line Memo",
+          tripNotePh: "Quick note about this trip",
+          tripHint: "Keep off for ordinary weeks; toggle on to display a suitcase badge.",
+          travelDateLbl: "Date",
+          travelCityLbl: "Stop / Port",
+          travelIconLbl: "Stamp Icon",
+          travelSeatLbl: "Seat",
+          travelDrinkLbl: "Mocktail / Drink",
+          travelNoteRef: "Ports reflect the reference sailing and can be freely edited.",
+          retSticker: "Return Sticker: TPE -> BER · 2027.03.06",
+          tkTitleRail: "HIGH-SPEED RAIL PASS · 2027",
+          tkTitleCruise: "AIDAblu BOARDING PASS · 2027",
+          tkTitleFlight: "TK BUSINESS BOARDING PASS · 2027",
+          dualBookTitle: "Dual Health Books",
+          deBook: "German Mutterpass",
+          twBook: "TW Health Handbook",
+          bookNotePh: "Checkup note",
+          scaleTitle: "Apple Scale (1 apple ~ 7.5 cm / 180 g)",
+          scaleH: "Apples Tall",
+          scaleW: "Apples Heavy",
+          devTitle: "Baby Development",
+          devReset: "Reset Default",
+          devUseDef: "Use Default",
+          devBoth: "Keep + Update",
+          devReplace: "Replace",
+          devActLabel: "Actual Update",
+          devActPh: "Add real checkup notes or kicks...",
+          devStampLabel: "Stamp Tag (opt.)",
+          devStampPh: "e.g. Confirmed",
+          bodyTitle: "Body Log & Weight",
+          energyLabel: "Energy",
+          nauseaLabel: "Nausea",
+          nauNone: "None",
+          nauMild: "Mild",
+          nauCount: "Count",
+          napLabel: "Daily Nap (hrs)",
+          symLabel: "Symptom Stickers",
+          symAddPh: "Add custom sticker...",
+          symAddBtn: "Add",
+          craveLabel: "Craving",
+          averseLabel: "Aversion",
+          checkupLabel: "Appointment Note",
+          weightCardTitle: "Weight (kg)",
+          vsPre: "vs. baseline: ",
+          vsLast: "vs. previous: ",
+          diaryTitle: "Main Diary",
+          diaryPh: "Write freely — layout adapts automatically...",
+          unitChars: "chars",
+          hintOk: "Balanced",
+          hintWarn: "Near full — spacing tightens slightly",
+          hintOver: "Long entry — Auto p.2 note sheet on export",
+          stickyTitle: "Private Sticky Note",
+          stickyPriv: "Private Edition Only",
+          stickyPh: "Hidden in Public Edition...",
+          papaTitle: "Partner's Note",
+          papaPh: "Leave a short note for baby...",
+          photosTitle: "Photos (up to 3)",
+          uploadBtn: "Upload Photos",
+          noPhotos: "No photos yet. Resized and saved locally.",
+          capPh: "Short caption...",
+          framePolaroid: "Polaroid",
+          frameStamp: "Postage Stamp",
+          fitCover: "Cover",
+          fitContain: "Contain",
+          delBtn: "Delete",
+          /* Harvest Day */
+          hvTitle: "Harvest Day Special",
+          hvName: "Baby Name / Nickname",
+          hvDate: "Birth Date",
+          hvTime: "Birth Time",
+          hvLoc: "Location / Hospital",
+          hvWt: "Weight (g)",
+          hvHt: "Height (cm)",
+          hvHead: "Head Circ. (cm)",
+          hvWeather: "Weather",
+          hvNote: "Unboxing Notes",
+          hvWelcome: "Welcome Letter",
+          hvManifest: "Official Harvest Manifest",
+          hvSign: "Signed",
+          /* Preview */
+          pvSpread: "Spread",
+          pvSingle: "Single",
+          pvFlipLR: "Text Left",
+          pvFlipRL: "Photo Left",
+          ovOk: "Balanced",
+          ovT1: "Tighter Gaps",
+          ovT2: "Micro Shrink",
+          ovT3: "Auto p.2",
+          memoBadge: "Continuation Memo",
+          contCue: "... (cont. p.2)",
+          noPhotoBook: "No photos this week",
+          printBtn: "Print / PDF",
+          /* Index & Cover */
+          coverTitle: "Cover, Spine & Back Preview",
+          backBlurb: "Zero generic advice — just real waiting, humor, and proof of the journey.",
+          tocCountTitle: "Estimated Page Count",
+          tocCountDesc: "Included weeks: {n} ({r} raw pages, padded to {p} pages / multiple of 4).",
+          mapTitle: "43-Slot Orchard Log",
+          transNote: "W01–W03 · Quietly fermenting in transit",
+          divTitle: "Trimester Divider Cards",
+          curveTitle: "Dual Growth Curve",
+          curveBaby: "Baby (apples)",
+          curveMom: "Mother weight",
+          incListTitle: "Skip-Week TOC",
+          restLabel: "Resting",
+          /* Offline PWA Card */
+          pwaTitle: "Offline PWA Companion Files",
+          pwaStatusReady: "Offline cache ready",
+          pwaStatusOffline: "Offline mode active (local data working)",
+          pwaStatusNoSw: "sw.js not detected yet (local journal still saves; upload the 3 files below for offline launch)",
+          pwaStatusPreview: "Preview mode (offline cache activates after deploying to HTTPS)",
+          pwaDlSw: "Download sw.js",
+          pwaDlManifest: "Download manifest.json",
+          pwaDlIcon: "Download icon.svg",
+          pwaNote: "Due to browser security rules, sw.js must sit next to index.html for offline launch. When bumping APP_VERSION, re-download and replace sw.js.",
+          /* Backup & Changelog */
+          changelogTitle: "Changelog",
+          changelogV100: "v1.0.0 — Core Techō journal, bilingual dictionary, apple ruler & 20-slot stamp grid, pure-JS ZIP backup.",
+          changelogV110: "v1.1.0 — Plan A travel theme pack (W00 NYC, W12–W13 TK Business & LNY, W14–W15 China 4-City HSR, W16 return, W20–W21 AIDAblu Cruise).",
+          changelogV111: "v1.1.1 — Built-in PWA offline wiring, data URI favicon, and one-click sw.js / manifest.json / icon.svg companion downloads.",
+          backupTitle: "Export & Restore",
+          photosSaved: "Saved photos: ",
+          exclPriv: "Exclude private notes & weights (safe for AI proofreading/translation)",
+          expJson: "Export Lightweight JSON",
+          expZip: "Export Full Backup ZIP",
+          impBtn: "Import JSON or ZIP",
+          clearBtn: "Clear All Local Data",
+          clearTitle: "Confirm Clear Data",
+          clearDesc: "This clears all journal entries and photos in this browser. Export a backup first.",
+          clearSecond: "Final confirmation: erase all local data?",
+          cancel: "Cancel",
+          nextConfirm: "Continue",
+          confirmClear: "Erase All",
+          impTitle: "Choose Restore Mode",
+          impMerge: "Merge Missing Weeks",
+          impReplace: "Replace All",
+          impInfo: "Detected {w} weeks and {p} photos.",
+          /* Toasts */
+          tSaved: "Saved",
+          tPhotoAdd: "Photo added",
+          tDownloaded: "Downloaded {f}",
+          tExpJson: "JSON exported",
+          tExpZip: "ZIP exported",
+          tZipFail: "ZIP failed — use JSON",
+          tImpOk: "Restore complete",
+          tImpFail: "Import failed",
+          tCleared: "All local data cleared"
+        }
+      };
+
+      var SYMPTOM_DEFS = {
+        1: [
+          { id: "fatigue", zh: "嗜睡斷電", en: "Fatigue" },
+          { id: "nausea", zh: "反胃怕味", en: "Nausea" },
+          { id: "bloating", zh: "脹氣", en: "Bloating" },
+          { id: "cramping", zh: "下腹悶痛", en: "Cramping" },
+          { id: "dizziness", zh: "頭暈", en: "Dizziness" },
+          { id: "sore", zh: "胸部脹痛", en: "Sore Chest" }
+        ],
+        2: [
+          { id: "appetite", zh: "胃口大開", en: "Appetite" },
+          { id: "cramps", zh: "半夜抽筋", en: "Leg Cramps" },
+          { id: "backache", zh: "腰痠", en: "Backache" },
+          { id: "dryskin", zh: "皮膚乾癢", en: "Dry Skin" },
+          { id: "pee", zh: "頻尿", en: "Frequent Pee" },
+          { id: "nose", zh: "鼻塞", en: "Stuffy Nose" }
+        ],
+        3: [
+          { id: "swelling", zh: "水腫", en: "Swelling" },
+          { id: "heartburn", zh: "胃食道逆流", en: "Heartburn" },
+          { id: "pelvic", zh: "恥骨痠", en: "Pelvic Ache" },
+          { id: "practice", zh: "假性宮縮", en: "Practice" },
+          { id: "roll", zh: "翻身困難", en: "Hard to Roll" },
+          { id: "breath", zh: "喘氣", en: "Short Breath" }
+        ]
+      };
+
+      /* Complete W00 + W04–W42 + Harvest Day dictionary */
+      var WEEKS = [
+        { id: "W00", w: 0, tri: 0, lenCm: 0, wtG: 0, appleZh: "紐約起源週", appleEn: "NYC Origin", devZh: "旅程起點（2026-11-23 · NYC → BER）。", devEn: "Journey origin (2026-11-23 · NYC -> BER).", logZh: "當時以為只是普通旅行，其實行李箱裡多了小秘密。", logEn: "Thought it was an ordinary trip — a tiny secret tagged along.", fixedDate: "2026-11-23" },
+        { id: "W04", w: 4, tri: 1, lenCm: 0.15, wtG: 0.1, appleZh: "一粒蘋果派粗糖", appleEn: "Coarse sugar crystal", devZh: "胚胎通常在這週著床並開始分泌荷爾蒙。", devEn: "The embryo typically implants and starts signaling pregnancy.", logZh: "果園偷偷簽下租約。", logEn: "Lease quietly signed at the orchard." },
+        { id: "W05", w: 5, tri: 1, lenCm: 0.25, wtG: 0.2, appleZh: "半粒蘋果籽尖端", appleEn: "Tip of an apple seed", devZh: "神經管與原始心管雛形開始搭建。", devEn: "Neural tube and primitive heart tube start forming.", logZh: "地基還沒乾，總部已開工。", logEn: "Headquarters already busy." },
+        { id: "W06", w: 6, tri: 1, lenCm: 0.5, wtG: 0.5, appleZh: "一顆標準蘋果籽", appleEn: "Single apple seed", devZh: "原始心管通常開始有規律跳動，手腳芽點萌芽。", devEn: "Primitive heart tube begins pulsing; limb buds sprout.", logZh: "小馬達通電測試中。", logEn: "Motor online; battery-saver mode." },
+        { id: "W07", w: 7, tri: 1, lenCm: 1.1, wtG: 0.8, appleZh: "蜜糖小蘋果丁", appleEn: "Candied apple cube", devZh: "大腦與臉部輪廓快速發育，小手掌開始成形。", devEn: "Brain and facial contours grow; tiny hands form.", logZh: "體積翻倍，只想躺平。", logEn: "Doubling in size — naps recommended." },
+        { id: "W08", w: 8, tri: 1, lenCm: 1.6, wtG: 1, appleZh: "蘋果捲內餡丁", appleEn: "Strudel apple chunk", devZh: "手指腳趾分化，身體會悄悄微微動。", devEn: "Fingers and toes separate with subtle motions.", logZh: "升級成標準蘋果丁。", logEn: "Upgraded to strudel filling." },
+        { id: "W09", w: 9, tri: 1, lenCm: 2.3, wtG: 2, appleZh: "迷你蘋果圓球", appleEn: "Apple melon-ball", devZh: "眼皮閉合保護眼睛，主要關節就位。", devEn: "Eyelids close for protection; joints form.", logZh: "內部裝修緊鑼密鼓。", logEn: "Interior remodel underway." },
+        { id: "W10", w: 10, tri: 1, lenCm: 3.1, wtG: 4, appleZh: "迷你海棠果", appleEn: "Tiny crabapple", devZh: "正式進入胎兒階段，主要器官初步成形。", devEn: "Graduates to fetus with core organs drafted.", logZh: "硬體初驗完成。", logEn: "Core hardware passed." },
+        { id: "W11", w: 11, tri: 1, lenCm: 4.1, wtG: 7, appleZh: "迷你姬蘋果", appleEn: "Petite mini apple", devZh: "會在羊水裡伸展輕踢，通常還感覺不到。", devEn: "Stretching and kicking lightly inside.", logZh: "隔音很好的迷你體操課。", logEn: "Silent miniature gymnastics." },
+        { id: "W12", w: 12, tri: 1, lenCm: 5.4, wtG: 14, appleZh: "迷你蘋果塔芯", appleEn: "Mini apple tartlet", devZh: "反射動作出現，腎臟開始試著運作。", devEn: "Reflexes appear; kidneys start practicing.", logZh: "土航商務艙躺平飛過年。", logEn: "Lie-flat flight home for New Year.", fixedDate: "2027-02-01 ~ 02-07" },
+        { id: "W13", w: 13, tri: 1, lenCm: 7.4, wtG: 23, appleZh: "小蘋果高度", appleEn: "Small apple height", devZh: "指紋開始成形，第一孕期收尾。", devEn: "Fingerprints start forming; T1 finale.", logZh: "走春與德台雙手冊。", logEn: "New Year visits & dual booklets.", fixedDate: "2027-02-08 ~ 02-14" },
+        { id: "W14", w: 14, tri: 2, lenCm: 8.7, wtG: 43, appleZh: "蘋果脆片隨身包", appleEn: "Apple crisps pack", devZh: "出現小小表情，身上長出細軟胎毛。", devEn: "Tiny facial expressions & fine lanugo hair.", logZh: "2/15 升格第二孕期！", logEn: "Feb 15: Upgraded to T2!", fixedDate: "2027-02-15 ~ 02-21" },
+        { id: "W15", w: 15, tri: 2, lenCm: 10.1, wtG: 70, appleZh: "半顆肉桂烤蘋果", appleEn: "Half baked apple", devZh: "骨架漸硬，開始感受明暗變化。", devEn: "Bones harden; light sensitivity begins.", logZh: "高鐵武漢往廣州。", logEn: "HSR Wuhan to Guangzhou.", fixedDate: "2027-02-22 ~ 02-28" },
+        { id: "W16", w: 16, tri: 2, lenCm: 11.6, wtG: 100, appleZh: "隨身小蘋果", appleEn: "Petite snack apple", devZh: "耳朵定位，快能聽見心跳聲。", devEn: "Ears tune into internal heartbeats.", logZh: "口袋小蘋果，準備返程。", logEn: "Pocket-apple size; heading back." },
+        { id: "W17", w: 17, tri: 2, lenCm: 13.0, wtG: 140, appleZh: "標準 Gala 蘋果", appleEn: "Classic Gala apple", devZh: "開始累積一點皮下棕色脂肪。", devEn: "Starts storing tiny fat reserves.", logZh: "超市標準蘋果尺寸。", logEn: "Supermarket Gala size." },
+        { id: "W18", w: 18, tri: 2, lenCm: 14.2, wtG: 190, appleZh: "厚實蜜蘋果", appleEn: "Honeycrisp apple", devZh: "會打哈欠打嗝，可能感覺泡泡胎動。", devEn: "Yawns & hiccups; first flutters soon.", logZh: "等待第一封泡泡胎動。", logEn: "Waiting for bubble kicks." },
+        { id: "W19", w: 19, tri: 2, lenCm: 15.3, wtG: 240, appleZh: "一小罐蘋果泥", appleEn: "Small applesauce jar", devZh: "皮膚覆蓋保護性胎脂，感官加速連線。", devEn: "Protective vernix coats the skin.", logZh: "自帶天然護膚霜。", logEn: "Built-in moisturizer." },
+        { id: "W20", w: 20, tri: 2, lenCm: 25.6, wtG: 300, appleZh: "約 3.4 顆高 × 1.7 顆重", appleEn: "~3.4 tall x ~1.7 heavy", devZh: "旅途過半 50%！改量頭到腳全長。", devEn: "Halfway 50%! Crown-to-heel measure.", logZh: "AIDAblu 地中海過半紀念。", logEn: "Halfway at sea on AIDAblu.", fixedDate: "2027-04-04 ~ 04-10" },
+        { id: "W21", w: 21, tri: 2, lenCm: 26.7, wtG: 360, appleZh: "約 3.6 顆高 × 2.0 顆重", appleEn: "~3.6 tall x ~2.0 heavy", devZh: "消化系統練習，眉毛輪廓清晰。", devEn: "Digestive practice; eyebrows form.", logZh: "氣泡感輕踢登場。", logEn: "Bubbly kicks arrive.", fixedDate: "2027-04-11" },
+        { id: "W22", w: 22, tri: 2, lenCm: 27.8, wtG: 430, appleZh: "約 3.7 顆高 × 2.4 顆重", appleEn: "~3.7 tall x ~2.4 heavy", devZh: "抓握反射變強，外型似縮小版新生兒。", devEn: "Stronger grip; mini newborn look.", logZh: "雙人份酥皮蘋果派。", logEn: "Shareable mini apple pie." },
+        { id: "W23", w: 23, tri: 2, lenCm: 28.9, wtG: 500, appleZh: "約 3.9 顆高 × 2.8 顆重", appleEn: "~3.9 tall x ~2.8 heavy", devZh: "聽力敏銳，大聲音可能會驚跳。", devEn: "Hearing sharpens to outside sounds.", logZh: "500 ml 蘋果汁份量。", logEn: "500 ml juice bottle." },
+        { id: "W24", w: 24, tri: 2, lenCm: 30.0, wtG: 600, appleZh: "約 4.0 顆高 × 3.3 顆重", appleEn: "~4.0 tall x ~3.3 heavy", devZh: "內耳平衡感就位，分得出上下。", devEn: "Inner ear balance develops.", logZh: "逼近 30 cm 蘋果捲。", logEn: "30 cm Apfelstrudel." },
+        { id: "W25", w: 25, tri: 2, lenCm: 34.6, wtG: 660, appleZh: "約 4.6 顆高 × 3.7 顆重", appleEn: "~4.6 tall x ~3.7 heavy", devZh: "皮下慢慢長肉，髮色設定啟動。", devEn: "Plumping up; hair pigment sets.", logZh: "逐漸轉型微圓潤選手。", logEn: "Lightly plumping up." },
+        { id: "W26", w: 26, tri: 2, lenCm: 35.6, wtG: 760, appleZh: "約 4.7 顆高 × 4.2 顆重", appleEn: "~4.7 tall x ~4.2 heavy", devZh: "眼皮開始張開眨眼，練習呼吸動作。", devEn: "Eyelids open; breathing motions.", logZh: "無酒精氣泡乾杯。", logEn: "Zero-proof cheers." },
+        { id: "W27", w: 27, tri: 2, lenCm: 36.6, wtG: 875, appleZh: "約 4.9 顆高 × 4.9 顆重", appleEn: "~4.9 tall x ~4.9 heavy", devZh: "第二孕期收官，淺眠作夢週期出現。", devEn: "T2 concludes; possible REM sleep.", logZh: "或許正夢見蘋果泥。", logEn: "Dreaming of applesauce." },
+        { id: "W28", w: 28, tri: 3, lenCm: 37.6, wtG: 1000, appleZh: "5 顆高 × 5.5 顆重", appleEn: "5 tall x 5.5 heavy", devZh: "破 1 公斤！睫毛長出並能感應光線。", devEn: "Past 1 kg! Eyelashes & light tracking.", logZh: "正式進入秋收期。", logEn: "Entering Act III harvest." },
+        { id: "W29", w: 29, tri: 3, lenCm: 38.6, wtG: 1150, appleZh: "5.1 顆高 × 6.5 顆重", appleEn: "5.1 tall x 6.5 heavy", devZh: "肌肉跟肺部厚實，空間開始變窄。", devEn: "Muscles thicken; cozy quarters.", logZh: "伸展直接頂到肋骨。", logEn: "Stretches hit the ribs." },
+        { id: "W30", w: 30, tri: 3, lenCm: 39.9, wtG: 1300, appleZh: "5.3 顆高 × 7 顆重", appleEn: "5.3 tall x 7 heavy", devZh: "部分胎毛退去，骨髓製造紅血球。", devEn: "Lanugo fades; marrow makes blood.", logZh: "卸除部分絨毛。", logEn: "Shedding winter fuzz." },
+        { id: "W31", w: 31, tri: 3, lenCm: 41.1, wtG: 1500, appleZh: "5.5 顆高 × 8.5 顆重", appleEn: "5.5 tall x 8.5 heavy", devZh: "五感上線，一天常有規律打嗝震動。", devEn: "Senses online; rhythmic hiccups.", logZh: "規律彈跳通常是打嗝。", logEn: "Rhythmic hops = hiccups." },
+        { id: "W32", w: 32, tri: 3, lenCm: 42.4, wtG: 1700, appleZh: "5.7 顆高 × 9.5 顆重", appleEn: "5.7 tall x 9.5 heavy", devZh: "指甲齊全，準備轉成頭朝下。", devEn: "Nails ready; turning head-down.", logZh: "喬好退房角度。", logEn: "Parking head-down." },
+        { id: "W33", w: 33, tri: 3, lenCm: 43.7, wtG: 1900, appleZh: "5.8 顆高 × 10.5 顆重", appleEn: "5.8 tall x 10.5 heavy", devZh: "頭骨維持彈性，接收母體抗體。", devEn: "Flexible skull; absorbs antibodies.", logZh: "下載防毒更新包。", logEn: "Downloading antibodies." },
+        { id: "W34", w: 34, tri: 3, lenCm: 45.0, wtG: 2150, appleZh: "6 顆高 × 12 顆重", appleEn: "6 tall x 12 heavy", devZh: "肺部神經成熟，睡醒節奏清楚。", devEn: "Clearer awake and sleep cycles.", logZh: "湊滿一整打蘋果重。", logEn: "A full dozen apples." },
+        { id: "W35", w: 35, tri: 3, lenCm: 46.2, wtG: 2400, appleZh: "6.2 顆高 × 13.5 顆重", appleEn: "6.2 tall x 13.5 heavy", devZh: "腎肝到位，最後衝刺穩穩長肉。", devEn: "Kidneys & liver ready; steady gain.", logZh: "系統綠燈，專心長肉。", logEn: "All systems green." },
+        { id: "W36", w: 36, tri: 3, lenCm: 47.4, wtG: 2600, appleZh: "6.3 顆高 × 14.5 顆重", appleEn: "6.3 tall x 14.5 heavy", devZh: "臉頰圓潤，可能慢慢往骨盆下滑。", devEn: "Cheeks plump; settling lower.", logZh: "待產包門口待命。", logEn: "Hospital bag standby." },
+        { id: "W37", w: 37, tri: 3, lenCm: 48.6, wtG: 2850, appleZh: "6.5 顆高 × 16 顆重", appleEn: "6.5 tall x 16 heavy", devZh: "進入早期足月，練習吸吮吞嚥。", devEn: "Early term; practicing swallowing.", logZh: "試營運完成。", logEn: "Soft launch complete." },
+        { id: "W38", w: 38, tri: 3, lenCm: 49.8, wtG: 3100, appleZh: "6.6 顆高 × 17 顆重", appleEn: "6.6 tall x 17 heavy", devZh: "大部分胎脂細毛褪去，準備到位。", devEn: "Most vernix faded; organs ready.", logZh: "退房單已印好。", logEn: "Checkout slip printed." },
+        { id: "W39", w: 39, tri: 3, lenCm: 50.7, wtG: 3300, appleZh: "6.8 顆高 × 18.5 顆重", appleEn: "6.8 tall x 18.5 heavy", devZh: "醫學足月，大腦肺部最後微調。", devEn: "Full term; final fine-tuning.", logZh: "只差敲門出場。", logEn: "Ready for the entrance." },
+        { id: "W40", w: 40, tri: 3, lenCm: 51.2, wtG: 3450, appleZh: "6.8 顆高 × 19 顆重", appleEn: "6.8 tall x 19 heavy", devZh: "來到預產期附近，反射清醒敏銳。", devEn: "Due date week; alert reflexes.", logZh: "租約到期歡迎退房。", logEn: "Lease up anytime." },
+        { id: "W41", w: 41, tri: 3, lenCm: 51.7, wtG: 3600, appleZh: "6.9 顆高 × 20 顆重", appleEn: "6.9 tall x 20 heavy", devZh: "安可加演週，醫師密集監測。", devEn: "Encore week with closer monitoring.", logZh: "整整 20 顆蘋果重。", logEn: "Clean 20 apples." },
+        { id: "W42", w: 42, tri: 3, lenCm: 52.0, wtG: 3700, appleZh: "7 顆高 × 20.5 顆重", appleEn: "7 tall x 20.5 heavy", devZh: "最終採收窗口，準備見面。", devEn: "Final harvest window.", logZh: "準備開箱採收。", logEn: "Harvest time." },
+        { id: "HARVEST", w: 43, tri: 3, lenCm: 0, wtG: 0, appleZh: "採收開箱特輯", appleEn: "Harvest Day", devZh: "歡迎正式退房！", devEn: "Welcome out!", logZh: "開啟全新篇章。", logEn: "New chapter begins." }
+      ];
+
+      /* =================================================================
+         2. PWA COMPANION FILE GENERATORS (sw.js / manifest.json / icon.svg)
+         ================================================================= */
+      var COMPANION_ICON_SVG = [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\">",
+        "  <rect width=\"512\" height=\"512\" fill=\"#FAF6EE\"/>",
+        "  <g stroke=\"#E6DEC8\" stroke-width=\"2\" opacity=\"0.65\">",
+        "    <line x1=\"128\" y1=\"0\" x2=\"128\" y2=\"512\"/>",
+        "    <line x1=\"256\" y1=\"0\" x2=\"256\" y2=\"512\"/>",
+        "    <line x1=\"384\" y1=\"0\" x2=\"384\" y2=\"512\"/>",
+        "    <line x1=\"0\" y1=\"128\" x2=\"512\" y2=\"128\"/>",
+        "    <line x1=\"0\" y1=\"256\" x2=\"512\" y2=\"256\"/>",
+        "    <line x1=\"0\" y1=\"384\" x2=\"512\" y2=\"384\"/>",
+        "  </g>",
+        "  <circle cx=\"256\" cy=\"264\" r=\"168\" fill=\"none\" stroke=\"#9BAE8C\" stroke-width=\"6\" stroke-dasharray=\"14 10\" opacity=\"0.75\"/>",
+        "  <path d=\"M256 174 C256 138, 266 106, 286 92\" fill=\"none\" stroke=\"#5C4938\" stroke-width=\"14\" stroke-linecap=\"round\"/>",
+        "  <path d=\"M260 144 C290 100, 338 98, 354 124 C330 150, 286 156, 260 144 Z\" fill=\"#9BAE8C\" stroke=\"#3E3832\" stroke-width=\"8\" stroke-linejoin=\"round\"/>",
+        "  <path d=\"M256 176 C224 146, 156 152, 134 218 C112 284, 146 378, 206 394 C228 400, 244 388, 256 382 C268 388, 284 400, 306 394 C366 378, 400 284, 378 218 C356 152, 288 146, 256 176 Z\" fill=\"#BA4E41\" stroke=\"#3E3832\" stroke-width=\"10\" stroke-linejoin=\"round\"/>",
+        "  <path d=\"M174 228 C166 254, 168 286, 180 310\" fill=\"none\" stroke=\"#FAF6EE\" stroke-width=\"12\" stroke-linecap=\"round\" opacity=\"0.6\"/>",
+        "</svg>"
+      ].join("\n");
+
+      var COMPANION_MANIFEST = JSON.stringify({
+        name: "Project Apple",
+        short_name: "Project Apple",
+        description: "20x20 cm Japanese Techo pregnancy journal (offline-ready)",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#FAF6EE",
+        theme_color: "#FAF6EE",
+        icons: [
+          {
+            src: "./icon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      }, null, 2);
+
+      var COMPANION_SW = [
+        "/* Project Apple Service Worker */",
+        "var CACHE_VERSION = \"" + SW_CACHE_VERSION + "\";",
+        "var CORE_ASSETS = [\"./\", \"./index.html\", \"./manifest.json\", \"./icon.svg\"];",
+        "",
+        "self.addEventListener(\"install\", function (event) {",
+        "  event.waitUntil(",
+        "    caches.open(CACHE_VERSION).then(function (cache) {",
+        "      return Promise.all(CORE_ASSETS.map(function (url) {",
+        "        return cache.add(new Request(url, { cache: \"reload\" })).catch(function () {});",
+        "      }));",
+        "    }).then(function () { return self.skipWaiting(); })",
+        "  );",
+        "});",
+        "",
+        "self.addEventListener(\"activate\", function (event) {",
+        "  event.waitUntil(",
+        "    caches.keys().then(function (keys) {",
+        "      return Promise.all(keys.filter(function (k) { return k !== CACHE_VERSION; }).map(function (k) { return caches.delete(k); }));",
+        "    }).then(function () { return self.clients.claim(); })",
+        "  );",
+        "});",
+        "",
+        "function fetchWithTimeout(url, ms) {",
+        "  var ctrl = typeof AbortController !== \"undefined\" ? new AbortController() : null;",
+        "  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;",
+        "  return fetch(url, ctrl ? { signal: ctrl.signal } : {}).finally(function () {",
+        "    if (timer) clearTimeout(timer);",
+        "  });",
+        "}",
+        "",
+        "self.addEventListener(\"fetch\", function (event) {",
+        "  var req = event.request;",
+        "  if (req.method !== \"GET\") return;",
+        "  var url = new URL(req.url);",
+        "  if (url.protocol !== \"http:\" && url.protocol !== \"https:\") return;",
+        "  var sameOrigin = url.origin === self.location.origin;",
+        "  var isFont = url.hostname === \"fonts.googleapis.com\" || url.hostname === \"fonts.gstatic.com\";",
+        "  if (req.mode === \"navigate\") {",
+        "    event.respondWith(",
+        "      fetchWithTimeout(req.url, 3500).then(function (res) {",
+        "        if (res && res.ok) {",
+        "          var copy = res.clone();",
+        "          caches.open(CACHE_VERSION).then(function (cache) { cache.put(\"./index.html\", copy); });",
+        "        }",
+        "        return res;",
+        "      }).catch(function () {",
+        "        return caches.match(\"./index.html\").then(function (c) { return c || caches.match(\"./\"); });",
+        "      })",
+        "    );",
+        "    return;",
+        "  }",
+        "  if (sameOrigin) {",
+        "    event.respondWith(",
+        "      caches.match(req).then(function (cached) {",
+        "        var net = fetch(req).then(function (res) {",
+        "          if (res && res.ok) {",
+        "            var copy = res.clone();",
+        "            caches.open(CACHE_VERSION).then(function (cache) { cache.put(req, copy); });",
+        "          }",
+        "          return res;",
+        "        }).catch(function () { return cached; });",
+        "        return cached || net;",
+        "      })",
+        "    );",
+        "    return;",
+        "  }",
+        "  if (isFont) {",
+        "    event.respondWith(",
+        "      caches.match(req).then(function (cached) {",
+        "        if (cached) return cached;",
+        "        return fetch(req).then(function (res) {",
+        "          if (res && (res.ok || res.type === \"opaque\")) {",
+        "            var copy = res.clone();",
+        "            caches.open(CACHE_VERSION).then(function (cache) { cache.put(req, copy); });",
+        "          }",
+        "          return res;",
+        "        }).catch(function () { return Response.error(); });",
+        "      })",
+        "    );",
+        "  }",
+        "});"
+      ].join("\n");
+
+      /* =================================================================
+         3. EKI-STAMP SVG ICON LIBRARY (ZERO EMOJIS!)
+         ================================================================= */
+      var EKI = {
+        tianjin_eye: { zh: "天津之眼", en: "Tianjin Eye", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"19\" r=\"14\" fill=\"#E8EEE2\"/><circle cx=\"20\" cy=\"17\" r=\"8\" fill=\"none\" stroke=\"#3E3832\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"17\" r=\"1.8\" fill=\"#BA4E41\"/><path d=\"M6 29 Q20 20 34 29\" fill=\"none\" stroke=\"#3E3832\" stroke-width=\"1.6\"/></svg>" },
+        steamed_bun: { zh: "蒸籠包子", en: "Steamed Bun", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"21\" r=\"14\" fill=\"#F3E6CA\"/><path d=\"M10 22 C10 14 21 14 21 22 Z\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><path d=\"M19 22 C19 14 30 14 30 22 Z\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><rect x=\"8\" y=\"22\" width=\"24\" height=\"8\" rx=\"2\" fill=\"#D9BE94\" stroke=\"#3E3832\" stroke-width=\"1.4\"/></svg>" },
+        baotu_spring: { zh: "趵突泉", en: "Baotu Spring", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"21\" r=\"14\" fill=\"#DCE8EC\"/><path d=\"M7 17 L20 9 L33 17 Z\" fill=\"#D9BE94\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><line x1=\"20\" y1=\"30\" x2=\"20\" y2=\"19\" stroke=\"#3D7B8C\" stroke-width=\"1.8\"/><path d=\"M16 30 Q14 22 12 24 M24 30 Q26 22 28 24\" fill=\"none\" stroke=\"#3D7B8C\" stroke-width=\"1.5\"/></svg>" },
+        spring_waves: { zh: "泉城水波", en: "Spring Waves", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#DCE8EC\"/><path d=\"M20 8 C14 15 14 21 20 22 C26 21 26 15 20 8 Z\" fill=\"#77A7B6\" stroke=\"#3E3832\" stroke-width=\"1.3\"/><path d=\"M8 28 Q14 25 20 28 T32 28\" fill=\"none\" stroke=\"#2C4A6E\" stroke-width=\"1.5\"/></svg>" },
+        yellow_crane: { zh: "黃鶴樓", en: "Yellow Crane", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F3E1DE\"/><path d=\"M13 15 L20 8 L27 15 Z\" fill=\"#DFB96D\" stroke=\"#3E3832\" stroke-width=\"1.3\"/><rect x=\"14\" y=\"15\" width=\"12\" height=\"6\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><path d=\"M9 22 L31 22 L28 20 L12 20 Z\" fill=\"#DFB96D\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><rect x=\"12\" y=\"22\" width=\"16\" height=\"9\" fill=\"#E5D0B5\" stroke=\"#3E3832\" stroke-width=\"1.2\"/></svg>" },
+        sakura: { zh: "櫻花", en: "Sakura", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F7E7E6\"/><g transform=\"translate(20,20)\" fill=\"#EBB4B6\" stroke=\"#3E3832\" stroke-width=\"1.2\"><ellipse cx=\"0\" cy=\"-7\" rx=\"3.8\" ry=\"6\"/><ellipse cx=\"0\" cy=\"-7\" rx=\"3.8\" ry=\"6\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-7\" rx=\"3.8\" ry=\"6\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-7\" rx=\"3.8\" ry=\"6\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-7\" rx=\"3.8\" ry=\"6\" transform=\"rotate(288)\"/><circle cx=\"0\" cy=\"0\" r=\"2.4\" fill=\"#BA4E41\" stroke=\"none\"/></g></svg>" },
+        canton_tower: { zh: "廣州塔", en: "Canton Tower", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"26\" cy=\"13\" r=\"7\" fill=\"#F4E0AE\"/><line x1=\"20\" y1=\"4\" x2=\"20\" y2=\"10\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><path d=\"M16 34 C19 24 19 18 17 10 L23 10 C21 18 21 24 24 34 Z\" fill=\"#DDE8E3\" stroke=\"#3E3832\" stroke-width=\"1.4\"/></svg>" },
+        tea_cup: { zh: "功夫茶", en: "Gongfu Tea", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"21\" r=\"14\" fill=\"#E5ECE0\"/><path d=\"M12 17 L14 28 Q20 31 26 28 L28 17 Z\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><ellipse cx=\"20\" cy=\"17\" rx=\"8\" ry=\"2.4\" fill=\"#C9D9BE\" stroke=\"#3E3832\" stroke-width=\"1.1\"/></svg>" },
+        colosseum: { zh: "羅馬競技場", en: "Colosseum", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"21\" r=\"14\" fill=\"#F3E5C7\"/><path d=\"M7 30 L7 16 Q18 13 33 17 L33 30 Z\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><line x1=\"7\" y1=\"22\" x2=\"33\" y2=\"22\" stroke=\"#3E3832\" stroke-width=\"1.1\"/><rect x=\"11\" y=\"17\" width=\"3\" height=\"5\" rx=\"1\" fill=\"#70665C\"/><rect x=\"18\" y=\"17\" width=\"3\" height=\"5\" rx=\"1\" fill=\"#70665C\"/><rect x=\"25\" y=\"17\" width=\"3\" height=\"5\" rx=\"1\" fill=\"#70665C\"/></svg>" },
+        valletta: { zh: "瓦萊塔圓頂", en: "Valletta Dome", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#DCE8F0\"/><path d=\"M13 24 C13 12 24 12 24 24 Z\" fill=\"#FFFDF7\" stroke=\"#2C4A6E\" stroke-width=\"1.4\"/><rect x=\"26\" y=\"14\" width=\"4\" height=\"13\" fill=\"#FFFDF7\" stroke=\"#2C4A6E\" stroke-width=\"1.2\"/><rect x=\"7\" y=\"24\" width=\"26\" height=\"5\" fill=\"#E6D3B3\" stroke=\"#3E3832\" stroke-width=\"1.2\"/></svg>" },
+        sicily: { zh: "西西里神殿", en: "Sicily Temple", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F5E9C8\"/><polygon points=\"8,15 18,9 28,15\" fill=\"#F0DFB8\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><rect x=\"10\" y=\"15\" width=\"3\" height=\"14\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.1\"/><rect x=\"16.5\" y=\"15\" width=\"3\" height=\"14\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.1\"/><rect x=\"23\" y=\"15\" width=\"3\" height=\"14\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.1\"/><ellipse cx=\"30\" cy=\"26\" rx=\"4.5\" ry=\"3.2\" fill=\"#EBD268\" stroke=\"#3E3832\" stroke-width=\"1.1\"/></svg>" },
+        vesuvius: { zh: "維蘇威火山", en: "Mt. Vesuvius", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F1DEDB\"/><path d=\"M6 28 Q16 14 20 13 L24 13 Q30 19 34 28 Z\" fill=\"#D9897D\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><path d=\"M6 32 Q13 29 20 32 T34 32\" fill=\"none\" stroke=\"#2C4A6E\" stroke-width=\"1.5\"/></svg>" },
+        lighthouse: { zh: "奧爾比亞燈塔", en: "Olbia Lighthouse", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#DCE8F0\"/><polygon points=\"16,29 18,11 22,11 24,29\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.3\"/><rect x=\"17\" y=\"16\" width=\"6\" height=\"3.5\" fill=\"#BA4E41\"/><rect x=\"16.5\" y=\"22\" width=\"7\" height=\"3.5\" fill=\"#BA4E41\"/><path d=\"M8 31 Q20 26 32 31 Z\" fill=\"#D9BE94\" stroke=\"#3E3832\" stroke-width=\"1.2\"/></svg>" },
+        compass: { zh: "航海羅盤", en: "Sea Compass", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#DCE8F0\"/><circle cx=\"20\" cy=\"20\" r=\"10.5\" fill=\"none\" stroke=\"#2C4A6E\" stroke-width=\"1.2\" stroke-dasharray=\"2 2\"/><polygon points=\"20,7 22.5,17.5 33,20 22.5,22.5 20,33 17.5,22.5 7,20 17.5,17.5\" fill=\"#8FB0C9\" stroke=\"#2C4A6E\" stroke-width=\"1.2\"/><circle cx=\"20\" cy=\"20\" r=\"2\" fill=\"#C85A4A\"/></svg>" },
+        anchor: { zh: "船錨", en: "Anchor", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#DDE5EB\"/><circle cx=\"20\" cy=\"10\" r=\"2.8\" fill=\"none\" stroke=\"#2C4A6E\" stroke-width=\"1.6\"/><line x1=\"20\" y1=\"13\" x2=\"20\" y2=\"30\" stroke=\"#2C4A6E\" stroke-width=\"1.8\"/><line x1=\"13\" y1=\"17\" x2=\"27\" y2=\"17\" stroke=\"#2C4A6E\" stroke-width=\"1.7\"/><path d=\"M10 23 C10 32 30 32 30 23\" fill=\"none\" stroke=\"#2C4A6E\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>" },
+        ber_tower: { zh: "柏林電視塔", en: "Berlin TV Tower", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#E5EAE0\"/><line x1=\"20\" y1=\"5\" x2=\"20\" y2=\"34\" stroke=\"#3E3832\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"14\" r=\"4.5\" fill=\"#FAF6EE\" stroke=\"#3E3832\" stroke-width=\"1.3\"/></svg>" },
+        ist_dome: { zh: "伊斯坦堡圓頂", en: "Istanbul Dome", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F2DFDC\"/><path d=\"M11 26 C11 14 29 14 29 26 Z\" fill=\"#FAF6EE\" stroke=\"#9E232B\" stroke-width=\"1.4\"/><line x1=\"8\" y1=\"12\" x2=\"8\" y2=\"29\" stroke=\"#3E3832\" stroke-width=\"1.4\"/><line x1=\"32\" y1=\"12\" x2=\"32\" y2=\"29\" stroke=\"#3E3832\" stroke-width=\"1.4\"/></svg>" },
+        ist_tulip: { zh: "鬱金香", en: "Tulip", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F2DFDC\"/><path d=\"M13 18 C13 11 18 10 20 15 C22 10 27 11 27 18 C27 24 23 27 20 27 C17 27 13 24 13 18 Z\" fill=\"#9E232B\" opacity=\"0.85\" stroke=\"#3E3832\" stroke-width=\"1.1\"/><line x1=\"20\" y1=\"27\" x2=\"20\" y2=\"34\" stroke=\"#5E7351\" stroke-width=\"1.6\"/></svg>" },
+        tpe_101: { zh: "台北 101", en: "Taipei 101", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F5EACF\"/><polygon points=\"16,33 17,11 23,11 24,33\" fill=\"#FAF6EE\" stroke=\"#3E3832\" stroke-width=\"1.3\"/><line x1=\"15\" y1=\"18\" x2=\"25\" y2=\"18\" stroke=\"#B59457\" stroke-width=\"1.2\"/><line x1=\"14.5\" y1=\"24\" x2=\"25.5\" y2=\"24\" stroke=\"#B59457\" stroke-width=\"1.2\"/></svg>" },
+        tpe_plum: { zh: "梅花", en: "Plum Blossom", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F2DFDC\"/><g transform=\"translate(20,20)\" fill=\"#FAF6EE\" stroke=\"#9E232B\" stroke-width=\"1.1\"><circle cx=\"0\" cy=\"-6\" r=\"3.8\"/><circle cx=\"6\" cy=\"-2\" r=\"3.8\"/><circle cx=\"4\" cy=\"5\" r=\"3.8\"/><circle cx=\"-4\" cy=\"5\" r=\"3.8\"/><circle cx=\"-6\" cy=\"-2\" r=\"3.8\"/><circle cx=\"0\" cy=\"0\" r=\"2\" fill=\"#B59457\" stroke=\"none\"/></g></svg>" },
+        lantern: { zh: "除夕燈籠", en: "Lantern", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#F2DFDC\"/><rect x=\"12\" y=\"11\" width=\"16\" height=\"15\" rx=\"6\" fill=\"#9E232B\" opacity=\"0.88\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><line x1=\"20\" y1=\"26\" x2=\"20\" y2=\"33\" stroke=\"#B59457\" stroke-width=\"1.6\"/></svg>" },
+        goat: { zh: "丁未小羊", en: "Year of Goat", svg: "<svg viewBox=\"0 0 40 40\"><polygon points=\"20,5 35,20 20,35 5,20\" fill=\"#9E232B\" opacity=\"0.88\" stroke=\"#B59457\" stroke-width=\"1.2\"/><path d=\"M14 23 C14 17 20 15 24 18 C26 19 27 22 25 25 L16 25 Z\" fill=\"#FAF6EE\"/></svg>" },
+        orange: { zh: "大吉橘子", en: "Lucky Tangerine", svg: "<svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"22\" r=\"11\" fill=\"#E39D4B\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><path d=\"M20 11 C22 7 26 7 27 11 Z\" fill=\"#789069\"/></svg>" }
+      };
+
+      var HERO_TRAIN = "<svg viewBox=\"0 0 260 54\" width=\"210\" height=\"44\"><line x1=\"6\" y1=\"44\" x2=\"254\" y2=\"44\" stroke=\"#787C2A\" stroke-width=\"1.8\"/><line x1=\"6\" y1=\"48\" x2=\"254\" y2=\"48\" stroke=\"#D6A84E\" stroke-width=\"1\" stroke-dasharray=\"5 4\"/><path d=\"M18 39 L18 20 Q18 14 26 14 L190 14 Q224 14 244 33 Q248 37 244 39 Z\" fill=\"#FFFDF7\" stroke=\"#3E3832\" stroke-width=\"1.6\"/><path d=\"M18 31 L238 31 L244 35 L18 35 Z\" fill=\"#9BAE8C\" opacity=\"0.8\"/><rect x=\"30\" y=\"20\" width=\"20\" height=\"8\" rx=\"1.5\" fill=\"#DCE8EC\" stroke=\"#3E3832\" stroke-width=\"0.9\"/><rect x=\"58\" y=\"20\" width=\"20\" height=\"8\" rx=\"1.5\" fill=\"#DCE8EC\" stroke=\"#3E3832\" stroke-width=\"0.9\"/><rect x=\"86\" y=\"20\" width=\"20\" height=\"8\" rx=\"1.5\" fill=\"#DCE8EC\" stroke=\"#3E3832\" stroke-width=\"0.9\"/><rect x=\"114\" y=\"20\" width=\"20\" height=\"8\" rx=\"1.5\" fill=\"#DCE8EC\" stroke=\"#3E3832\" stroke-width=\"0.9\"/><rect x=\"142\" y=\"20\" width=\"20\" height=\"8\" rx=\"1.5\" fill=\"#DCE8EC\" stroke=\"#3E3832\" stroke-width=\"0.9\"/><path d=\"M196 18 L212 18 L226 28 L196 28 Z\" fill=\"#B7D0DA\" stroke=\"#3E3832\" stroke-width=\"0.9\"/></svg>";
+
+      var HERO_SHIP = "<svg viewBox=\"0 0 260 54\" width=\"210\" height=\"44\"><path d=\"M10 46 Q38 40 66 46 T122 46 T178 46 T234 46 T252 46\" fill=\"none\" stroke=\"#8FB0C9\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M30 40 L204 40 L226 24 L42 24 Z\" fill=\"#FFFDF7\" stroke=\"#2C4A6E\" stroke-width=\"1.6\"/><path d=\"M196 24 L226 24 L217 31 L200 31 Z\" fill=\"#C85A4A\" opacity=\"0.88\"/><path d=\"M200 34 Q208 38 214 33\" fill=\"none\" stroke=\"#C85A4A\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"58\" y=\"14\" width=\"112\" height=\"10\" rx=\"2\" fill=\"#EEF4F7\" stroke=\"#2C4A6E\" stroke-width=\"1.2\"/><rect x=\"88\" y=\"6\" width=\"18\" height=\"8\" fill=\"#C85A4A\" stroke=\"#2C4A6E\" stroke-width=\"1.1\"/><rect x=\"114\" y=\"8\" width=\"16\" height=\"6\" fill=\"#8FB0C9\" stroke=\"#2C4A6E\" stroke-width=\"1.1\"/><circle cx=\"80\" cy=\"3\" r=\"2.4\" fill=\"#F7E8E5\" stroke=\"#C85A4A\" stroke-width=\"0.8\"/><circle cx=\"66\" cy=\"32\" r=\"2.1\" fill=\"#8FB0C9\"/><circle cx=\"86\" cy=\"32\" r=\"2.1\" fill=\"#8FB0C9\"/><circle cx=\"106\" cy=\"32\" r=\"2.1\" fill=\"#8FB0C9\"/><circle cx=\"126\" cy=\"32\" r=\"2.1\" fill=\"#8FB0C9\"/><circle cx=\"146\" cy=\"32\" r=\"2.1\" fill=\"#8FB0C9\"/></svg>";
+
+      var HERO_NYC = "<svg viewBox=\"0 0 220 50\" width=\"190\" height=\"42\"><line x1=\"8\" y1=\"42\" x2=\"212\" y2=\"42\" stroke=\"#A8825C\" stroke-width=\"1.5\"/><rect x=\"24\" y=\"24\" width=\"16\" height=\"18\" fill=\"#E5EAE0\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><rect x=\"46\" y=\"12\" width=\"14\" height=\"30\" fill=\"#F5EACF\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><polygon points=\"53,4 49,12 57,12\" fill=\"#BA4E41\"/><rect x=\"68\" y=\"20\" width=\"18\" height=\"22\" fill=\"#E5EAE0\" stroke=\"#3E3832\" stroke-width=\"1.2\"/><path d=\"M122 30 Q158 10 198 22\" fill=\"none\" stroke=\"#BA4E41\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><circle cx=\"122\" cy=\"30\" r=\"3\" fill=\"#BA4E41\"/><circle cx=\"198\" cy=\"22\" r=\"3\" fill=\"#5E7351\"/></svg>";
+
+      function uiIcon(name, color, size) {
+        var c = color || "currentColor";
+        var s = size || 16;
+        if (name === "apple") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"" + c + "\" stroke=\"#3E3832\" stroke-width=\"1.4\"><path d=\"M12 6c-1.3-2.2 1.3-3.6 3.2-3\" fill=\"none\"/><path d=\"M12 7c-2.5-1.3-6.5 0-6.5 5.2 0 4.3 2.8 8.5 5.1 8.5.9 0 1.1-.5 1.4-.5s.5.5 1.4.5c2.3 0 5.1-4.2 5.1-8.5C18.5 7 14.5 5.7 12 7z\"/></svg>";
+        if (name === "appleHalf") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" stroke=\"#3E3832\" stroke-width=\"1.3\"><defs><clipPath id=\"hc111\"><rect x=\"0\" y=\"0\" width=\"12\" height=\"24\"/></clipPath></defs><path d=\"M12 7c-2.5-1.3-6.5 0-6.5 5.2 0 4.3 2.8 8.5 5.1 8.5.9 0 1.1-.5 1.4-.5s.5.5 1.4.5c2.3 0 5.1-4.2 5.1-8.5C18.5 7 14.5 5.7 12 7z\" fill=\"none\" stroke-dasharray=\"2 2\" opacity=\"0.55\"/><path clip-path=\"url(#hc111)\" d=\"M12 7c-2.5-1.3-6.5 0-6.5 5.2 0 4.3 2.8 8.5 5.1 8.5.9 0 1.1-.5 1.4-.5s.5.5 1.4.5c2.3 0 5.1-4.2 5.1-8.5C18.5 7 14.5 5.7 12 7z\" fill=\"" + c + "\"/></svg>";
+        if (name === "appleSlice") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 48 48\" fill=\"none\"><circle cx=\"24\" cy=\"26\" r=\"17\" fill=\"#F7E8E5\" stroke=\"#3E3832\" stroke-width=\"1.7\"/><path d=\"M24 9c1-4 4-6 7-5\" stroke=\"#5E7351\" stroke-width=\"2\" stroke-linecap=\"round\"/><polygon points=\"24,18 26,24 32,24 27,28 29,34 24,30 19,34 21,28 16,24 22,24\" fill=\"none\" stroke=\"#A8825C\" stroke-width=\"1.3\"/></svg>";
+        if (name === "log") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"1.8\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><line x1=\"8\" y1=\"8\" x2=\"16\" y2=\"8\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"/><line x1=\"8\" y1=\"16\" x2=\"12\" y2=\"16\"/></svg>";
+        if (name === "book") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"1.8\"><path d=\"M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2V5z\"/><path d=\"M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6a2 2 0 0 0 2-2V5z\"/></svg>";
+        if (name === "list") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"1.8\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/><circle cx=\"4\" cy=\"6\" r=\"1\"/><circle cx=\"4\" cy=\"12\" r=\"1\"/><circle cx=\"4\" cy=\"18\" r=\"1\"/></svg>";
+        if (name === "save") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"1.8\"><path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><polyline points=\"17 21 17 13 7 13 7 21\"/></svg>";
+        if (name === "gear") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg>";
+        if (name === "bag") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"1.8\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></svg>";
+        if (name === "clip") return "<svg width=\"15\" height=\"22\" viewBox=\"0 0 16 24\" fill=\"none\" stroke=\"#8A7E70\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M10 6v11a3 3 0 0 1-6 0V5a4.5 4.5 0 0 1 9 0v12a5 5 0 0 1-10 0\"/></svg>";
+        if (name === "plane") return "<svg width=\"" + s + "\" height=\"" + s + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"1.8\"><path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4 20-7z\"/></svg>";
+        return "";
+      }
+
+      /* =================================================================
+         4. SAFE STORAGE, ID & ERROR GUARD
+         ================================================================= */
+      var memState = null;
+      var memPhotos = {};
+      var idb = null;
+
+      function makeId(p) { return (p || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7); }
+      function safeReadLS(k) { try { return window.localStorage ? window.localStorage.getItem(k) : memState; } catch (e) { return memState; } }
+      function safeWriteLS(k, v) { memState = v; try { if (window.localStorage) window.localStorage.setItem(k, v); } catch (e) {} }
+      function safeClearLS(k) { memState = null; memPhotos = {}; try { if (window.localStorage) window.localStorage.removeItem(k); } catch (e) {} }
+
+      function initIDB() {
+        return new Promise(function (res) {
+          try {
+            if (!window.indexedDB) { res(null); return; }
+            var req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              try {
+                var db = e.target.result;
+                if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos");
+              } catch (err) {}
+            };
+            req.onsuccess = function (e) { idb = e.target.result; res(idb); };
+            req.onerror = function () { res(null); };
+          } catch (e) { res(null); }
+        });
+      }
+
+      function savePhoto(id, url) {
+        memPhotos[id] = url;
+        return new Promise(function (res) {
+          try {
+            if (!idb) { res(); return; }
+            var tx = idb.transaction("photos", "readwrite");
+            tx.objectStore("photos").put(url, id);
+            tx.oncomplete = function () { res(); };
+            tx.onerror = function () { res(); };
+          } catch (e) { res(); }
+        });
+      }
+      function loadPhoto(id) {
+        if (memPhotos[id]) return Promise.resolve(memPhotos[id]);
+        return new Promise(function (res) {
+          try {
+            if (!idb) { res(null); return; }
+            var tx = idb.transaction("photos", "readonly");
+            var req = tx.objectStore("photos").get(id);
+            req.onsuccess = function () { if (req.result) memPhotos[id] = req.result; res(req.result || null); };
+            req.onerror = function () { res(null); };
+          } catch (e) { res(null); }
+        });
+      }
+      function removePhoto(id) {
+        delete memPhotos[id];
+        try { if (idb) { idb.transaction("photos", "readwrite").objectStore("photos").delete(id); } } catch (e) {}
+      }
+
+      /* =================================================================
+         5. DEFAULT STATE (PLAN A TRAVEL PACK, ZERO PRIVATE DATA)
+         ================================================================= */
+      function roundHalf(n) { return Math.round(n * 2) / 2; }
+
+      function createDefaultState() {
+        var weeks = {};
+        for (var i = 0; i < WEEKS.length; i++) {
+          var m = WEEKS[i];
+          var isLate = m.w >= 28 && m.w <= 42;
+          weeks[m.id] = {
+            inc: "auto",
+            tripOn: false, tripRoute: "", tripLabel: "", tripNote: "",
+            devMode: "default", devZh: "", devEn: "", stampZh: "", stampEn: "",
+            energy: 60, nauType: "none", nauCount: 0, nap: 0,
+            syms: [], customSyms: [], crave: "", averse: "", checkup: "", weight: "",
+            aH: isLate ? roundHalf(m.lenCm / 7.5) : 0,
+            aW: isLate ? roundHalf(m.wtG / 180) : 0,
+            diaryZh: "", diaryEn: "", stickyZh: "", stickyEn: "", stickyPriv: true,
+            papaZh: "", papaEn: "", photos: []
+          };
+        }
+
+        // Plan A Travel Theme Metadata (zero private identity/weight/corporate acronyms)
+        weeks.W12.tkSeat = "";
+        weeks.W12.tkDrinkZh = "無酒精檸檬薄荷飲";
+        weeks.W12.tkDrinkEn = "Lemon-mint zero-proof";
+        weeks.W12.istIcon = "ist_dome";
+        weeks.W12.tpeIcon = "tpe_101";
+        weeks.W13.deNote = "";
+        weeks.W13.twNote = "";
+        weeks.W14.stops = [
+          { date: "2/16–17", zh: "天津", en: "Tianjin", icon: "tianjin_eye" },
+          { date: "2/17–19", zh: "濟南", en: "Jinan", icon: "baotu_spring" },
+          { date: "2/19–21", zh: "武漢", en: "Wuhan", icon: "yellow_crane" }
+        ];
+        weeks.W15.stops = [
+          { date: "2/22–24", zh: "武漢", en: "Wuhan", icon: "yellow_crane" },
+          { date: "2/24–28", zh: "廣州", en: "Guangzhou", icon: "canton_tower" }
+        ];
+        weeks.W20.ports = [
+          { date: "04/04", zh: "羅馬", en: "Rome", icon: "colosseum" },
+          { date: "04/06", zh: "瓦萊塔", en: "Valletta", icon: "valletta" },
+          { date: "04/07", zh: "西西里", en: "Sicily", icon: "sicily" },
+          { date: "04/09", zh: "拿坡里", en: "Naples", icon: "vesuvius" },
+          { date: "04/10", zh: "奧爾比亞", en: "Olbia", icon: "lighthouse" },
+          { date: "Sea", zh: "海上日", en: "Sea Day", icon: "compass" }
+        ];
+        weeks.W21.ports = weeks.W20.ports.slice();
+
+        return {
+          appVersion: APP_VERSION,
+          schemaVersion: SCHEMA_VERSION,
+          profile: {
+            setupDone: false, lang: "zh", privacy: "private", paper: "grid",
+            weightMode: "delta", flip: false, zoom: "both",
+            titleZh: "", titleEn: "", babyZh: "", babyEn: "",
+            p1Zh: "", p1En: "", p2Zh: "", p2En: "",
+            etDate: "", lmpDate: "", baseWeight: "", baseFatRef: ""
+          },
+          harvest: { name: "", date: "", time: "", loc: "", wt: "", ht: "", head: "", weather: "", note: "", welcome: "" },
+          weeks: weeks
+        };
+      }
+
+      var state = createDefaultState();
+      var activeWeek = "W00";
+      var activeTab = "log";
+
+      function loadState() {
+        try {
+          var raw = safeReadLS(LS_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var def = createDefaultState();
+          if (parsed && parsed.profile && parsed.weeks) {
+            state.profile = Object.assign({}, def.profile, parsed.profile);
+            state.harvest = Object.assign({}, def.harvest, parsed.harvest || {});
+            Object.keys(def.weeks).forEach(function (k) {
+              if (parsed.weeks[k]) state.weeks[k] = Object.assign({}, def.weeks[k], parsed.weeks[k]);
+            });
+          }
+        } catch (e) {}
+      }
+      function saveState() { try { safeWriteLS(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+      function t(k, vars) {
+        var lang = state.profile.lang === "en" ? "en" : "zh";
+        var s = (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : (I18N.zh[k] || k);
+        if (vars) Object.keys(vars).forEach(function (vk) { s = s.replace("{" + vk + "}", String(vars[vk])); });
+        return s;
+      }
+      function esc(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function showToast(msg) {
+        var el = document.getElementById("toast"); if (!el) return;
+        el.textContent = msg; el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+      }
+
+      function getMeta(id) {
+        for (var i = 0; i < WEEKS.length; i++) if (WEEKS[i].id === id) return WEEKS[i];
+        return WEEKS[0];
+      }
+      function getIdx(id) {
+        for (var i = 0; i < WEEKS.length; i++) if (WEEKS[i].id === id) return i;
+        return 0;
+      }
+      function isTravelWeek(id) { return ["W00", "W12", "W13", "W14", "W15", "W20", "W21"].indexOf(id) >= 0; }
+      function fmtISO(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+      function getWeekDate(meta) {
+        if (meta.fixedDate) return meta.fixedDate;
+        var etStr = state.profile.etDate;
+        if (!etStr && state.profile.lmpDate) {
+          var lp = state.profile.lmpDate.split("-");
+          if (lp.length === 3) {
+            var ld = new Date(Number(lp[0]), Number(lp[1]) - 1, Number(lp[2]));
+            ld.setDate(ld.getDate() + 280);
+            etStr = fmtISO(ld);
+          }
+        }
+        if (!etStr) return "";
+        var p = etStr.split("-"); if (p.length !== 3) return "";
+        var et = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        if (meta.w === 43) return state.harvest.date || etStr;
+        var s = new Date(et.getTime()); s.setDate(s.getDate() + (meta.w === 0 ? -38 * 7 : -(40 - meta.w) * 7));
+        var e = new Date(s.getTime()); e.setDate(e.getDate() + 6);
+        return fmtISO(s) + " ~ " + fmtISO(e);
+      }
+
+      function babyLabel(lang) { return (lang === "en" ? state.profile.babyEn : state.profile.babyZh) || t("babyPh"); }
+      function p1Label(lang) { return (lang === "en" ? state.profile.p1En : state.profile.p1Zh) || t("p1Ph"); }
+      function p2Label(lang) { return (lang === "en" ? state.profile.p2En : state.profile.p2Zh) || t("p2Ph"); }
+      function bookTitle(lang) { return (lang === "en" ? state.profile.titleEn : state.profile.titleZh) || "Project Apple"; }
+      function symLabel(idOrRaw) {
+        var lang = state.profile.lang;
+        var all = SYMPTOM_DEFS[1].concat(SYMPTOM_DEFS[2], SYMPTOM_DEFS[3]);
+        for (var i = 0; i < all.length; i++) if (all[i].id === idOrRaw) return all[i][lang];
+        return idOrRaw;
+      }
+      function weekHasContent(id) {
+        if (isTravelWeek(id) || id === "HARVEST") return true;
+        var w = state.weeks[id];
+        return Boolean(
+          (w.diaryZh && w.diaryZh.trim()) || (w.diaryEn && w.diaryEn.trim()) ||
+          (w.stickyZh && w.stickyZh.trim()) || (w.stickyEn && w.stickyEn.trim()) ||
+          (w.papaZh && w.papaZh.trim()) || (w.papaEn && w.papaEn.trim()) ||
+          (w.weight !== "" && w.weight !== null) || w.tripOn ||
+          (w.photos && w.photos.length > 0) || (w.stampZh && w.stampZh.trim()) || (w.stampEn && w.stampEn.trim())
+        );
+      }
+      function isIncluded(id) {
+        var w = state.weeks[id];
+        if (w.inc === "yes") return true;
+        if (w.inc === "no") return false;
+        return weekHasContent(id);
+      }
+      function getPrevWeight(id) {
+        var idx = getIdx(id);
+        for (var j = idx - 1; j >= 0; j--) {
+          var v = parseFloat(state.weeks[WEEKS[j].id].weight);
+          if (!isNaN(v)) return v;
+        }
+        return null;
+      }
+
+      /* =================================================================
+         6. CHROME, NAVIGATION & SETUP WIZARD
+         ================================================================= */
+      function renderChrome() {
+        var lang = state.profile.lang === "en" ? "en" : "zh";
+        document.documentElement.setAttribute("data-lang", lang);
+        document.documentElement.setAttribute("lang", lang === "en" ? "en" : "zh-Hant");
+        document.getElementById("brand-icon").innerHTML = uiIcon("apple", "#F7E8E5", 20);
+        document.getElementById("hdr-title").textContent = bookTitle(lang);
+        document.getElementById("hdr-sub").textContent = babyLabel(lang) + " · v" + APP_VERSION;
+        document.getElementById("hdr-gear").innerHTML = uiIcon("gear", "currentColor", 16);
+        document.getElementById("hdr-gear").onclick = openSetupWizard;
+
+        var navMap = [
+          { id: "log", key: "navLog", icon: "log" },
+          { id: "preview", key: "navPreview", icon: "book" },
+          { id: "toc", key: "navToc", icon: "list" },
+          { id: "backup", key: "navBackup", icon: "save" }
+        ];
+        document.querySelectorAll(".nav-btn, .bnav-btn").forEach(function (b) {
+          var id = b.getAttribute("data-tab");
+          var nm = navMap.find(function (x) { return x.id === id; });
+          b.innerHTML = uiIcon(nm.icon, "currentColor", 17) + "<span>" + t(nm.key) + "</span>";
+          b.classList.toggle("active", id === activeTab);
+          b.onclick = function () { switchTab(id); };
+        });
+
+        document.querySelectorAll("#lang-seg button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-lang") === lang);
+          b.onclick = function () { state.profile.lang = b.getAttribute("data-lang"); saveState(); renderChrome(); renderActiveTab(); };
+        });
+        document.querySelectorAll("#priv-seg button").forEach(function (b) {
+          var pv = b.getAttribute("data-priv");
+          b.textContent = pv === "private" ? t("privLabel") : t("pubLabel");
+          b.classList.toggle("active", state.profile.privacy === pv);
+          b.onclick = function () { state.profile.privacy = pv; saveState(); renderChrome(); renderActiveTab(); };
+        });
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".tab-panel").forEach(function (el) { el.classList.remove("active"); });
+        document.getElementById("tab-" + tab).classList.add("active");
+        document.querySelectorAll(".nav-btn, .bnav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === tab); });
+        renderActiveTab();
+        try { window.scrollTo(0, 0); } catch (e) {}
+      }
+      function renderActiveTab() {
+        if (activeTab === "log") renderLogTab();
+        else if (activeTab === "preview") renderPreviewTab();
+        else if (activeTab === "toc") renderTocTab();
+        else if (activeTab === "backup") renderBackupTab();
+      }
+
+      function openSetupWizard() {
+        var p = state.profile;
+        var modal = document.getElementById("setup-modal");
+        document.getElementById("setup-card").innerHTML =
+          "<div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;\">" +
+            "<div style=\"display:flex;align-items:center;gap:8px;\">" + uiIcon("apple", "#F7E8E5", 22) + "<h2 style=\"margin:0;font-size:16px;\">" + t("wizTitle") + "</h2></div>" +
+            "<span class=\"badge t1\">v" + APP_VERSION + "</span>" +
+          "</div>" +
+          "<p style=\"margin:0 0 11px;font-size:12.2px;color:var(--ink-muted);\">" + t("wizDesc") + "</p>" +
+          "<div class=\"field-row cols-2\">" +
+            "<div class=\"field\"><label class=\"fl\">" + t("bookTitleZh") + "</label><input type=\"text\" id=\"w-tzh\" placeholder=\"Project Apple\" value=\"" + esc(p.titleZh) + "\"></div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("bookTitleEn") + "</label><input type=\"text\" id=\"w-ten\" placeholder=\"Project Apple\" value=\"" + esc(p.titleEn) + "\"></div>" +
+          "</div>" +
+          "<div class=\"field-row cols-2\">" +
+            "<div class=\"field\"><label class=\"fl\">" + t("babyZh") + "</label><input type=\"text\" id=\"w-bzh\" placeholder=\"Little Apple / 小蘋果\" value=\"" + esc(p.babyZh) + "\"></div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("babyEn") + "</label><input type=\"text\" id=\"w-ben\" placeholder=\"Little Apple\" value=\"" + esc(p.babyEn) + "\"></div>" +
+          "</div>" +
+          "<div class=\"field-row cols-2\">" +
+            "<div class=\"field\"><label class=\"fl\">" + t("p1Zh") + "</label><input type=\"text\" id=\"w-p1zh\" placeholder=\"Mommy / 媽咪\" value=\"" + esc(p.p1Zh) + "\"></div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("p2Zh") + "</label><input type=\"text\" id=\"w-p2zh\" placeholder=\"Daddy / 爹地\" value=\"" + esc(p.p2Zh) + "\"></div>" +
+          "</div>" +
+          "<div class=\"field-row cols-2\">" +
+            "<div class=\"field\"><label class=\"fl\">" + t("p1En") + "</label><input type=\"text\" id=\"w-p1en\" placeholder=\"Mommy\" value=\"" + esc(p.p1En) + "\"></div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("p2En") + "</label><input type=\"text\" id=\"w-p2en\" placeholder=\"Daddy\" value=\"" + esc(p.p2En) + "\"></div>" +
+          "</div>" +
+          "<div class=\"field-row cols-2\">" +
+            "<div class=\"field\"><label class=\"fl\">" + t("etLabel") + "</label><input type=\"date\" id=\"w-et\" value=\"" + esc(p.etDate) + "\"></div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("lmpLabel") + "</label><input type=\"date\" id=\"w-lmp\" value=\"" + esc(p.lmpDate) + "\"></div>" +
+          "</div>" +
+          "<div class=\"field-row cols-2\">" +
+            "<div class=\"field\"><label class=\"fl\">" + t("bwLabel") + "</label><input type=\"number\" step=\"0.1\" id=\"w-bw\" value=\"" + esc(p.baseWeight) + "\"></div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("bfLabel") + "</label><input type=\"number\" step=\"0.1\" id=\"w-bf\" value=\"" + esc(p.baseFatRef) + "\"></div>" +
+          "</div>" +
+          "<div style=\"font-size:11px;color:var(--ink-muted);margin-bottom:9px;\">" + t("bfNote") + "</div>" +
+          "<div class=\"field\"><label class=\"fl\">" + t("wmLabel") + "</label><select id=\"w-wm\">" +
+            "<option value=\"delta\"" + (p.weightMode === "delta" ? " selected" : "") + ">" + t("wmDelta") + "</option>" +
+            "<option value=\"full\"" + (p.weightMode === "full" ? " selected" : "") + ">" + t("wmFull") + "</option>" +
+            "<option value=\"hidden\"" + (p.weightMode === "hidden" ? " selected" : "") + ">" + t("wmHidden") + "</option>" +
+          "</select></div>" +
+          "<div style=\"display:flex;justify-content:flex-end;gap:8px;margin-top:12px;\">" +
+            "<button type=\"button\" class=\"btn\" id=\"w-skip\">" + t("wizSkip") + "</button>" +
+            "<button type=\"button\" class=\"btn primary\" id=\"w-save\">" + t("wizSave") + "</button>" +
+          "</div>";
+        modal.classList.add("show");
+
+        document.getElementById("w-skip").onclick = function () { p.setupDone = true; saveState(); modal.classList.remove("show"); };
+        document.getElementById("w-save").onclick = function () {
+          p.titleZh = document.getElementById("w-tzh").value.trim();
+          p.titleEn = document.getElementById("w-ten").value.trim();
+          p.babyZh = document.getElementById("w-bzh").value.trim();
+          p.babyEn = document.getElementById("w-ben").value.trim();
+          p.p1Zh = document.getElementById("w-p1zh").value.trim();
+          p.p1En = document.getElementById("w-p1en").value.trim();
+          p.p2Zh = document.getElementById("w-p2zh").value.trim();
+          p.p2En = document.getElementById("w-p2en").value.trim();
+          p.etDate = document.getElementById("w-et").value;
+          p.lmpDate = document.getElementById("w-lmp").value;
+          p.baseWeight = document.getElementById("w-bw").value;
+          p.baseFatRef = document.getElementById("w-bf").value;
+          p.weightMode = document.getElementById("w-wm").value;
+          p.setupDone = true;
+          saveState(); modal.classList.remove("show"); renderChrome(); renderActiveTab(); showToast(t("tSaved"));
+        };
+      }
+
+      /* =================================================================
+         7. TAB 1: DAILY LOG
+         ================================================================= */
+      function renderLogTab() {
+        var col = document.getElementById("log-col");
+        var lang = state.profile.lang;
+        var meta = getMeta(activeWeek);
+        var wk = state.weeks[activeWeek];
+        var dates = getWeekDate(meta);
+
+        var opts = WEEKS.map(function (it) {
+          var lbl = it.id === "HARVEST" ? t("harvestOpt") : it.id + " · " + (lang === "en" ? it.appleEn : it.appleZh);
+          return "<option value=\"" + it.id + "\"" + (it.id === activeWeek ? " selected" : "") + ">" + esc(lbl) + "</option>";
+        }).join("");
+
+        var strip = WEEKS.map(function (it) {
+          var cls = "wk-pill t" + it.tri + (isTravelWeek(it.id) ? " travel" : "") + (weekHasContent(it.id) ? " filled" : "") + (it.id === activeWeek ? " active" : "");
+          return "<button type=\"button\" class=\"" + cls + "\" data-wk=\"" + it.id + "\"><span class=\"dot\"></span><span>" + (it.id === "HARVEST" ? t("harvestShort") : it.id) + "</span></button>";
+        }).join("");
+
+        var selCard = "<div class=\"card\">" +
+          "<div style=\"display:flex;gap:8px;align-items:center;flex-wrap:wrap;\">" +
+            "<select id=\"l-wksel\" style=\"flex:1;min-width:170px;font-weight:700;\">" + opts + "</select>" +
+            (activeWeek !== "HARVEST"
+              ? "<select id=\"l-inc\" style=\"width:auto;font-size:12px;\">" +
+                  "<option value=\"auto\"" + (wk.inc === "auto" ? " selected" : "") + ">" + t("incAuto") + "</option>" +
+                  "<option value=\"yes\"" + (wk.inc === "yes" ? " selected" : "") + ">" + t("incYes") + "</option>" +
+                  "<option value=\"no\"" + (wk.inc === "no" ? " selected" : "") + ">" + t("incNo") + "</option>" +
+                "</select>" : "") +
+          "</div>" +
+          "<div class=\"week-strip\" id=\"l-wkstrip\">" + strip + "</div>" +
+        "</div>";
+
+        if (activeWeek === "HARVEST") {
+          var h = state.harvest;
+          var wn = parseFloat(h.wt), hn = parseFloat(h.ht);
+          col.innerHTML = selCard +
+            "<div class=\"card\">" +
+              "<div class=\"card-hd\"><h2 class=\"card-title\">" + uiIcon("apple", "#F7E8E5", 20) + " " + t("hvTitle") + "</h2></div>" +
+              "<div class=\"field-row cols-2\">" +
+                "<div class=\"field\"><label class=\"fl\">" + t("hvName") + "</label><input type=\"text\" id=\"hv-name\" value=\"" + esc(h.name) + "\"></div>" +
+                "<div class=\"field\"><label class=\"fl\">" + t("hvLoc") + "</label><input type=\"text\" id=\"hv-loc\" value=\"" + esc(h.loc) + "\"></div>" +
+              "</div>" +
+              "<div class=\"field-row cols-2\">" +
+                "<div class=\"field\"><label class=\"fl\">" + t("hvDate") + "</label><input type=\"date\" id=\"hv-date\" value=\"" + esc(h.date) + "\"></div>" +
+                "<div class=\"field\"><label class=\"fl\">" + t("hvTime") + "</label><input type=\"time\" id=\"hv-time\" value=\"" + esc(h.time) + "\"></div>" +
+              "</div>" +
+              "<div class=\"field-row cols-3\">" +
+                "<div class=\"field\"><label class=\"fl\">" + t("hvWt") + " <span>" + (!isNaN(wn) ? roundHalf(wn / 180).toFixed(1) + " " + t("applesHeavy") : "—") + "</span></label><input type=\"number\" id=\"hv-wt\" value=\"" + esc(h.wt) + "\"></div>" +
+                "<div class=\"field\"><label class=\"fl\">" + t("hvHt") + " <span>" + (!isNaN(hn) ? roundHalf(hn / 7.5).toFixed(1) + " " + t("applesTall") : "—") + "</span></label><input type=\"number\" step=\"0.1\" id=\"hv-ht\" value=\"" + esc(h.ht) + "\"></div>" +
+                "<div class=\"field\"><label class=\"fl\">" + t("hvHead") + "</label><input type=\"number\" step=\"0.1\" id=\"hv-head\" value=\"" + esc(h.head) + "\"></div>" +
+              "</div>" +
+              "<div class=\"field\"><label class=\"fl\">" + t("hvWeather") + "</label><input type=\"text\" id=\"hv-weather\" value=\"" + esc(h.weather) + "\"></div>" +
+              "<div class=\"field\"><label class=\"fl\">" + t("hvNote") + "</label><input type=\"text\" id=\"hv-note\" value=\"" + esc(h.note) + "\"></div>" +
+              "<div class=\"field\"><label class=\"fl\">" + t("hvWelcome") + "</label><textarea id=\"hv-welcome\">" + esc(h.welcome) + "</textarea></div>" +
+            "</div>";
+          bindWkSel();
+          ["name", "loc", "date", "time", "wt", "ht", "head", "weather", "note", "welcome"].forEach(function (k) {
+            document.getElementById("hv-" + k).oninput = function (e) {
+              state.harvest[k] = e.target.value; saveState();
+              if (k === "wt" || k === "ht") renderLogTab();
+            };
+          });
+          return;
+        }
+
+        var triTxt = meta.tri === 0 ? t("tri0") : (meta.tri === 1 ? t("tri1") : (meta.tri === 2 ? t("tri2") : t("tri3")));
+        var sizeStr = meta.lenCm ? ("~" + meta.lenCm + " cm" + (meta.wtG ? " / ~" + (meta.wtG >= 1000 ? (meta.wtG / 1000).toFixed(2) + " kg" : meta.wtG + " g") : "")) : "—";
+        var diaryVal = lang === "en" ? wk.diaryEn : wk.diaryZh;
+        var maxC = lang === "en" ? 500 : 300;
+        var pct = Math.min(100, Math.round((diaryVal.length / maxC) * 100));
+        var fCls = diaryVal.length > maxC ? "over" : (diaryVal.length > maxC * 0.85 ? "warn" : "");
+        var hMsg = diaryVal.length > maxC ? t("hintOver") : (diaryVal.length > maxC * 0.85 ? t("hintWarn") : t("hintOk"));
+
+        var bw = parseFloat(state.profile.baseWeight);
+        var cw = parseFloat(wk.weight);
+        var pw = getPrevWeight(activeWeek);
+        var dBase = (!isNaN(cw) && !isNaN(bw)) ? ((cw - bw >= 0 ? "+" : "") + (cw - bw).toFixed(1) + " kg") : "—";
+        var dPrev = (!isNaN(cw) && pw !== null) ? ((cw - pw >= 0 ? "+" : "") + (cw - pw).toFixed(1) + " kg") : "—";
+
+        var travelCard = "";
+        if (meta.id === "W12") {
+          travelCard = "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("tkTitleFlight") + "</h3><span class=\"badge travel\">BER - IST - TPE</span></div>" +
+            "<div class=\"field-row cols-2\">" +
+              "<div class=\"field\"><label class=\"fl\">" + t("travelSeatLbl") + "</label><input type=\"text\" id=\"tr-seat\" placeholder=\"e.g. 2A\" value=\"" + esc(wk.tkSeat || "") + "\"></div>" +
+              "<div class=\"field\"><label class=\"fl\">" + t("travelDrinkLbl") + "</label><input type=\"text\" id=\"tr-drink\" value=\"" + esc(lang === "en" ? wk.tkDrinkEn : wk.tkDrinkZh) + "\"></div>" +
+            "</div>" +
+            "<div class=\"field-row cols-2\">" +
+              "<div class=\"field\"><label class=\"fl\">IST " + t("travelIconLbl") + "</label><select id=\"tr-ist\"><option value=\"ist_dome\"" + (wk.istIcon === "ist_dome" ? " selected" : "") + ">" + EKI.ist_dome[lang] + "</option><option value=\"ist_tulip\"" + (wk.istIcon === "ist_tulip" ? " selected" : "") + ">" + EKI.ist_tulip[lang] + "</option></select></div>" +
+              "<div class=\"field\"><label class=\"fl\">TPE " + t("travelIconLbl") + "</label><select id=\"tr-tpe\"><option value=\"tpe_101\"" + (wk.tpeIcon === "tpe_101" ? " selected" : "") + ">" + EKI.tpe_101[lang] + "</option><option value=\"tpe_plum\"" + (wk.tpeIcon === "tpe_plum" ? " selected" : "") + ">" + EKI.tpe_plum[lang] + "</option></select></div>" +
+            "</div></div>";
+        } else if (meta.id === "W13") {
+          travelCard = "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("dualBookTitle") + "</h3><span class=\"badge t1\">W13</span></div>" +
+            "<div class=\"field-row cols-2\">" +
+              "<div class=\"field\"><label class=\"fl\">" + t("deBook") + "</label><input type=\"text\" id=\"tr-de\" placeholder=\"" + t("bookNotePh") + "\" value=\"" + esc(wk.deNote || "") + "\"></div>" +
+              "<div class=\"field\"><label class=\"fl\">" + t("twBook") + "</label><input type=\"text\" id=\"tr-tw\" placeholder=\"" + t("bookNotePh") + "\" value=\"" + esc(wk.twNote || "") + "\"></div>" +
+            "</div></div>";
+        } else if (meta.id === "W14" || meta.id === "W15") {
+          var iconOpts = ["tianjin_eye", "steamed_bun", "baotu_spring", "spring_waves", "yellow_crane", "sakura", "canton_tower", "tea_cup"];
+          travelCard = "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("tkTitleRail") + "</h3><span class=\"badge t2\">" + meta.id + "</span></div>" +
+            "<div style=\"display:flex;flex-direction:column;gap:6px;\">" +
+            (wk.stops || []).map(function (st, si) {
+              return "<div class=\"stop-row\">" +
+                "<input type=\"text\" class=\"st-dt\" data-si=\"" + si + "\" value=\"" + esc(st.date) + "\">" +
+                "<input type=\"text\" class=\"st-ct\" data-si=\"" + si + "\" value=\"" + esc(lang === "en" ? st.en : st.zh) + "\">" +
+                "<select class=\"st-ic\" data-si=\"" + si + "\" style=\"width:auto;font-size:11.5px;padding:5px;\">" +
+                  iconOpts.map(function (ik) { return "<option value=\"" + ik + "\"" + (st.icon === ik ? " selected" : "") + ">" + EKI[ik][lang] + "</option>"; }).join("") +
+                "</select></div>";
+            }).join("") +
+            "</div></div>";
+        } else if (meta.id === "W20" || meta.id === "W21") {
+          var portIcons = ["colosseum", "valletta", "sicily", "vesuvius", "lighthouse", "compass", "anchor"];
+          travelCard = "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("tkTitleCruise") + "</h3><span class=\"badge travel\">50%</span></div>" +
+            "<div style=\"font-size:11.5px;color:var(--ink-muted);margin-bottom:6px;\">" + t("travelNoteRef") + "</div>" +
+            "<div style=\"display:flex;flex-direction:column;gap:6px;\">" +
+            (wk.ports || []).map(function (pt, pi) {
+              return "<div class=\"stop-row\">" +
+                "<input type=\"text\" class=\"pt-dt\" data-pi=\"" + pi + "\" value=\"" + esc(pt.date) + "\">" +
+                "<input type=\"text\" class=\"pt-ct\" data-pi=\"" + pi + "\" value=\"" + esc(lang === "en" ? pt.en : pt.zh) + "\">" +
+                "<select class=\"pt-ic\" data-pi=\"" + pi + "\" style=\"width:auto;font-size:11.5px;padding:5px;\">" +
+                  portIcons.map(function (ik) { return "<option value=\"" + ik + "\"" + (pt.icon === ik ? " selected" : "") + ">" + EKI[ik][lang] + "</option>"; }).join("") +
+                "</select></div>";
+            }).join("") +
+            "</div></div>";
+        }
+
+        var scaleCard = (meta.w >= 28 && meta.w <= 42)
+          ? "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("scaleTitle") + "</h3></div>" +
+              "<div class=\"field\"><label class=\"fl\"><span>" + t("scaleH") + "</span><span>" + Number(wk.aH).toFixed(1) + "</span></label><input type=\"range\" id=\"l-ah\" min=\"3.0\" max=\"7.5\" step=\"0.1\" value=\"" + wk.aH + "\"></div>" +
+              "<div class=\"field\"><label class=\"fl\"><span>" + t("scaleW") + "</span><span>" + Number(wk.aW).toFixed(1) + "</span></label><input type=\"range\" id=\"l-aw\" min=\"1.0\" max=\"20.5\" step=\"0.5\" value=\"" + wk.aW + "\"></div>" +
+            "</div>" : "";
+
+        var pool = SYMPTOM_DEFS[meta.tri === 0 ? 1 : meta.tri];
+        var chipHtml = pool.map(function (sd) {
+          return "<button type=\"button\" class=\"chip" + (wk.syms.indexOf(sd.id) >= 0 ? " active" : "") + "\" data-sym=\"" + sd.id + "\">" + esc(sd[lang]) + "</button>";
+        }).concat((wk.customSyms || []).map(function (cs) {
+          return "<button type=\"button\" class=\"chip" + (wk.syms.indexOf(cs) >= 0 ? " active" : "") + "\" data-sym=\"" + esc(cs) + "\">" + esc(cs) + "</button>";
+        })).join("");
+
+        col.innerHTML = selCard +
+          "<div class=\"card\">" +
+            "<div class=\"card-hd\"><h2 class=\"card-title\">" + uiIcon("apple", meta.tri === 3 ? "#F7E8E5" : (meta.tri === 2 ? "#F5F6E6" : "#EEF2EB"), 20) + " " + meta.id + " · " + esc(lang === "en" ? meta.appleEn : meta.appleZh) + "</h2><span class=\"badge t" + meta.tri + "\">" + triTxt + "</span></div>" +
+            "<div style=\"font-size:12px;color:var(--ink-muted);display:flex;flex-wrap:wrap;gap:10px;\"><span>" + (dates || t("noEt")) + "</span><span>" + t("refSize") + sizeStr + "</span>" + (meta.id === "W16" ? "<span class=\"badge travel\">" + t("retSticker") + "</span>" : "") + "</div>" +
+            "<div style=\"margin-top:6px;font-size:12.4px;font-style:italic;\">" + esc(lang === "en" ? meta.logEn : meta.logZh) + "</div>" +
+          "</div>" +
+          travelCard + scaleCard +
+          "<div class=\"card\">" +
+            "<div class=\"card-hd\"><h3 class=\"card-title\">" + uiIcon("bag", "#A8825C", 15) + " " + t("tripTitle") + "</h3><label class=\"switch-label\"><input type=\"checkbox\" id=\"l-ton\"" + (wk.tripOn ? " checked" : "") + "><span>" + (wk.tripOn ? t("tripOn") : t("tripOff")) + "</span></label></div>" +
+            (wk.tripOn
+              ? "<div class=\"field-row cols-2\"><div class=\"field\"><label class=\"fl\">" + t("tripRoute") + "</label><input type=\"text\" id=\"l-troute\" placeholder=\"" + t("tripRoutePh") + "\" value=\"" + esc(wk.tripRoute) + "\"></div><div class=\"field\"><label class=\"fl\">" + t("tripLabel") + "</label><input type=\"text\" id=\"l-tlbl\" placeholder=\"" + t("tripLabelPh") + "\" value=\"" + esc(wk.tripLabel) + "\"></div></div><div class=\"field\"><label class=\"fl\">" + t("tripNote") + "</label><input type=\"text\" id=\"l-tnote\" placeholder=\"" + t("tripNotePh") + "\" value=\"" + esc(wk.tripNote) + "\"></div>"
+              : "<div style=\"font-size:12px;color:var(--ink-muted);\">" + t("tripHint") + "</div>") +
+          "</div>" +
+          "<div class=\"card\">" +
+            "<div class=\"card-hd\"><h3 class=\"card-title\">" + t("devTitle") + "</h3><button type=\"button\" class=\"btn sm\" id=\"l-drst\">" + t("devReset") + "</button></div>" +
+            "<div class=\"muted-box\" style=\"margin-bottom:8px;\">" + esc(lang === "en" ? meta.devEn : meta.devZh) + "</div>" +
+            "<div class=\"field\"><div class=\"seg rect\" id=\"l-dmode\">" +
+              "<button type=\"button\" data-dm=\"default\"" + (wk.devMode === "default" ? " class=\"active\"" : "") + ">" + t("devUseDef") + "</button>" +
+              "<button type=\"button\" data-dm=\"both\"" + (wk.devMode === "both" ? " class=\"active\"" : "") + ">" + t("devBoth") + "</button>" +
+              "<button type=\"button\" data-dm=\"override\"" + (wk.devMode === "override" ? " class=\"active\"" : "") + ">" + t("devReplace") + "</button>" +
+            "</div></div>" +
+            (wk.devMode !== "default" ? "<div class=\"field\"><label class=\"fl\">" + esc(babyLabel(lang)) + " · " + t("devActLabel") + "</label><textarea id=\"l-dact\" style=\"min-height:60px;\" placeholder=\"" + t("devActPh") + "\">" + esc(lang === "en" ? wk.devEn : wk.devZh) + "</textarea></div>" : "") +
+            "<div class=\"field\"><label class=\"fl\">" + t("devStampLabel") + "</label><input type=\"text\" id=\"l-stmp\" placeholder=\"" + t("devStampPh") + "\" value=\"" + esc(lang === "en" ? wk.stampEn : wk.stampZh) + "\"></div>" +
+          "</div>" +
+          "<div class=\"card\">" +
+            "<div class=\"card-hd\"><h3 class=\"card-title\">" + t("bodyTitle") + "</h3></div>" +
+            "<div class=\"field\"><label class=\"fl\"><span>" + t("energyLabel") + "</span><span id=\"l-eval\">" + wk.energy + "%</span></label><input type=\"range\" id=\"l-energy\" min=\"0\" max=\"100\" step=\"5\" value=\"" + wk.energy + "\"></div>" +
+            "<div class=\"field-row cols-2\">" +
+              "<div class=\"field\"><label class=\"fl\">" + t("nauseaLabel") + "</label><select id=\"l-naut\"><option value=\"none\"" + (wk.nauType === "none" ? " selected" : "") + ">" + t("nauNone") + "</option><option value=\"mild\"" + (wk.nauType === "mild" ? " selected" : "") + ">" + t("nauMild") + "</option><option value=\"count\"" + (wk.nauType === "count" ? " selected" : "") + ">" + t("nauCount") + "</option></select></div>" +
+              (wk.nauType === "count"
+                ? "<div class=\"field\"><label class=\"fl\">" + t("nauCount") + "</label><input type=\"number\" min=\"0\" id=\"l-nauc\" value=\"" + wk.nauCount + "\"></div>"
+                : "<div class=\"field\"><label class=\"fl\">" + t("napLabel") + "</label><input type=\"number\" min=\"0\" step=\"0.5\" id=\"l-nap\" value=\"" + wk.nap + "\"></div>") +
+            "</div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("symLabel") + "</label><div class=\"chip-wrap\" id=\"l-syms\">" + chipHtml + "</div></div>" +
+            "<div style=\"display:flex;gap:6px;margin-bottom:9px;\"><input type=\"text\" id=\"l-sadd\" placeholder=\"" + t("symAddPh") + "\"><button type=\"button\" class=\"btn sm\" id=\"l-sbtn\">" + t("symAddBtn") + "</button></div>" +
+            "<div class=\"field-row cols-2\"><div class=\"field\"><label class=\"fl\">" + t("craveLabel") + "</label><input type=\"text\" id=\"l-crave\" value=\"" + esc(wk.crave) + "\"></div><div class=\"field\"><label class=\"fl\">" + t("averseLabel") + "</label><input type=\"text\" id=\"l-averse\" value=\"" + esc(wk.averse) + "\"></div></div>" +
+            "<div class=\"field\"><label class=\"fl\">" + t("checkupLabel") + "</label><input type=\"text\" id=\"l-chk\" value=\"" + esc(wk.checkup) + "\"></div>" +
+            "<div class=\"field-row cols-2\" style=\"align-items:end;border-top:1px dashed var(--border);padding-top:9px;\">" +
+              "<div class=\"field\"><label class=\"fl\">" + t("weightCardTitle") + "</label><input type=\"number\" step=\"0.1\" id=\"l-wt\" value=\"" + esc(wk.weight) + "\"></div>" +
+              "<div style=\"font-size:12px;color:var(--ink-muted);line-height:1.7;\">" + t("vsPre") + "<strong>" + dBase + "</strong><br>" + t("vsLast") + "<strong>" + dPrev + "</strong></div>" +
+            "</div>" +
+          "</div>" +
+          "<div class=\"card\">" +
+            "<div class=\"card-hd\"><h3 class=\"card-title\">" + t("diaryTitle") + "</h3></div>" +
+            "<textarea id=\"l-diary\" placeholder=\"" + t("diaryPh") + "\">" + esc(diaryVal) + "</textarea>" +
+            "<div class=\"hint-track\"><div class=\"hint-fill " + fCls + "\" id=\"l-hf\" style=\"width:" + pct + "%;\"></div></div>" +
+            "<div class=\"hint-row\"><span id=\"l-hc\">" + diaryVal.length + " / " + maxC + " " + t("unitChars") + "</span><span id=\"l-hm\">" + hMsg + "</span></div>" +
+          "</div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("stickyTitle") + "</h3><label class=\"switch-label\"><input type=\"checkbox\" id=\"l-stpr\"" + (wk.stickyPriv ? " checked" : "") + "><span>" + t("stickyPriv") + "</span></label></div><textarea id=\"l-st\" style=\"min-height:62px;\" placeholder=\"" + t("stickyPh") + "\">" + esc(lang === "en" ? wk.stickyEn : wk.stickyZh) + "</textarea></div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + esc(p2Label(lang)) + " · " + t("papaTitle") + "</h3></div><textarea id=\"l-pp\" style=\"min-height:58px;\" placeholder=\"" + t("papaPh") + "\">" + esc(lang === "en" ? wk.papaEn : wk.papaZh) + "</textarea></div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("photosTitle") + "</h3>" + (wk.photos.length < 3 ? "<label class=\"btn sm primary\" style=\"cursor:pointer;\">" + t("uploadBtn") + "<input type=\"file\" accept=\"image/*\" multiple id=\"l-up\" hidden></label>" : "") + "</div><div id=\"l-plist\" class=\"photo-list\"></div></div>";
+
+        bindWkSel();
+        var incEl = document.getElementById("l-inc");
+        if (incEl) incEl.onchange = function (e) { wk.inc = e.target.value; saveState(); renderLogTab(); };
+
+        if (meta.id === "W12") {
+          document.getElementById("tr-seat").oninput = function (e) { wk.tkSeat = e.target.value; saveState(); };
+          document.getElementById("tr-drink").oninput = function (e) { if (lang === "en") wk.tkDrinkEn = e.target.value; else wk.tkDrinkZh = e.target.value; saveState(); };
+          document.getElementById("tr-ist").onchange = function (e) { wk.istIcon = e.target.value; saveState(); };
+          document.getElementById("tr-tpe").onchange = function (e) { wk.tpeIcon = e.target.value; saveState(); };
+        } else if (meta.id === "W13") {
+          document.getElementById("tr-de").oninput = function (e) { wk.deNote = e.target.value; saveState(); };
+          document.getElementById("tr-tw").oninput = function (e) { wk.twNote = e.target.value; saveState(); };
+        } else if (meta.id === "W14" || meta.id === "W15") {
+          col.querySelectorAll(".st-dt").forEach(function (el) { el.oninput = function (e) { wk.stops[Number(el.dataset.si)].date = e.target.value; saveState(); }; });
+          col.querySelectorAll(".st-ct").forEach(function (el) { el.oninput = function (e) { var s = wk.stops[Number(el.dataset.si)]; if (lang === "en") s.en = e.target.value; else s.zh = e.target.value; saveState(); }; });
+          col.querySelectorAll(".st-ic").forEach(function (el) { el.onchange = function (e) { wk.stops[Number(el.dataset.si)].icon = e.target.value; saveState(); }; });
+        } else if (meta.id === "W20" || meta.id === "W21") {
+          col.querySelectorAll(".pt-dt").forEach(function (el) { el.oninput = function (e) { wk.ports[Number(el.dataset.pi)].date = e.target.value; saveState(); }; });
+          col.querySelectorAll(".pt-ct").forEach(function (el) { el.oninput = function (e) { var pt = wk.ports[Number(el.dataset.pi)]; if (lang === "en") pt.en = e.target.value; else pt.zh = e.target.value; saveState(); }; });
+          col.querySelectorAll(".pt-ic").forEach(function (el) { el.onchange = function (e) { wk.ports[Number(el.dataset.pi)].icon = e.target.value; saveState(); }; });
+        }
+
+        var ah = document.getElementById("l-ah");
+        if (ah) ah.oninput = function (e) { wk.aH = parseFloat(e.target.value); e.target.previousElementSibling.lastElementChild.textContent = wk.aH.toFixed(1); saveState(); };
+        var aw = document.getElementById("l-aw");
+        if (aw) aw.oninput = function (e) { wk.aW = parseFloat(e.target.value); e.target.previousElementSibling.lastElementChild.textContent = wk.aW.toFixed(1); saveState(); };
+
+        document.getElementById("l-ton").onchange = function (e) { wk.tripOn = e.target.checked; saveState(); renderLogTab(); };
+        if (wk.tripOn) {
+          document.getElementById("l-troute").oninput = function (e) { wk.tripRoute = e.target.value; saveState(); };
+          document.getElementById("l-tlbl").oninput = function (e) { wk.tripLabel = e.target.value; saveState(); };
+          document.getElementById("l-tnote").oninput = function (e) { wk.tripNote = e.target.value; saveState(); };
+        }
+        document.getElementById("l-drst").onclick = function () { wk.devMode = "default"; if (lang === "en") wk.devEn = ""; else wk.devZh = ""; saveState(); renderLogTab(); };
+        document.querySelectorAll("#l-dmode button").forEach(function (b) { b.onclick = function () { wk.devMode = b.dataset.dm; saveState(); renderLogTab(); }; });
+        var da = document.getElementById("l-dact");
+        if (da) da.oninput = function (e) { if (lang === "en") wk.devEn = e.target.value; else wk.devZh = e.target.value; saveState(); };
+        document.getElementById("l-stmp").oninput = function (e) { if (lang === "en") wk.stampEn = e.target.value; else wk.stampZh = e.target.value; saveState(); };
+
+        document.getElementById("l-energy").oninput = function (e) { wk.energy = Number(e.target.value); document.getElementById("l-eval").textContent = wk.energy + "%"; saveState(); };
+        document.getElementById("l-naut").onchange = function (e) { wk.nauType = e.target.value; saveState(); renderLogTab(); };
+        var nc = document.getElementById("l-nauc"); if (nc) nc.oninput = function (e) { wk.nauCount = Number(e.target.value) || 0; saveState(); };
+        var np = document.getElementById("l-nap"); if (np) np.oninput = function (e) { wk.nap = Number(e.target.value) || 0; saveState(); };
+        document.querySelectorAll("#l-syms .chip").forEach(function (c) {
+          c.onclick = function () {
+            var id = c.dataset.sym; var ix = wk.syms.indexOf(id);
+            if (ix >= 0) wk.syms.splice(ix, 1); else wk.syms.push(id);
+            saveState(); c.classList.toggle("active");
+          };
+        });
+        document.getElementById("l-sbtn").onclick = function () {
+          var v = document.getElementById("l-sadd").value.trim(); if (!v) return;
+          if (!wk.customSyms) wk.customSyms = [];
+          if (wk.customSyms.indexOf(v) < 0) wk.customSyms.push(v);
+          if (wk.syms.indexOf(v) < 0) wk.syms.push(v);
+          saveState(); renderLogTab();
+        };
+        document.getElementById("l-crave").oninput = function (e) { wk.crave = e.target.value; saveState(); };
+        document.getElementById("l-averse").oninput = function (e) { wk.averse = e.target.value; saveState(); };
+        document.getElementById("l-chk").oninput = function (e) { wk.checkup = e.target.value; saveState(); };
+        document.getElementById("l-wt").oninput = function (e) { wk.weight = e.target.value; saveState(); };
+        document.getElementById("l-diary").oninput = function (e) {
+          var v = e.target.value; if (lang === "en") wk.diaryEn = v; else wk.diaryZh = v; saveState();
+          var pp = Math.min(100, Math.round((v.length / maxC) * 100));
+          var hf = document.getElementById("l-hf"); hf.style.width = pp + "%";
+          hf.className = "hint-fill" + (v.length > maxC ? " over" : (v.length > maxC * 0.85 ? " warn" : ""));
+          document.getElementById("l-hc").textContent = v.length + " / " + maxC + " " + t("unitChars");
+          document.getElementById("l-hm").textContent = v.length > maxC ? t("hintOver") : (v.length > maxC * 0.85 ? t("hintWarn") : t("hintOk"));
+        };
+        document.getElementById("l-stpr").onchange = function (e) { wk.stickyPriv = e.target.checked; saveState(); };
+        document.getElementById("l-st").oninput = function (e) { if (lang === "en") wk.stickyEn = e.target.value; else wk.stickyZh = e.target.value; saveState(); };
+        document.getElementById("l-pp").oninput = function (e) { if (lang === "en") wk.papaEn = e.target.value; else wk.papaZh = e.target.value; saveState(); };
+        var up = document.getElementById("l-up"); if (up) up.onchange = handlePhotoUpload;
+        renderPhotoList(wk);
+      }
+
+      function bindWkSel() {
+        var sel = document.getElementById("l-wksel");
+        if (sel) sel.onchange = function (e) { activeWeek = e.target.value; renderLogTab(); };
+        document.querySelectorAll("#l-wkstrip .wk-pill").forEach(function (b) { b.onclick = function () { activeWeek = b.dataset.wk; renderLogTab(); }; });
+        var act = document.querySelector("#l-wkstrip .wk-pill.active");
+        if (act && act.scrollIntoView) { try { act.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {} }
+      }
+
+      function handlePhotoUpload(e) {
+        var files = e.target.files; if (!files || !files.length) return;
+        var wk = state.weeks[activeWeek];
+        var cnt = Math.min(files.length, Math.max(0, 3 - wk.photos.length));
+        for (var i = 0; i < cnt; i++) {
+          (function (file) {
+            try {
+              var r = new FileReader();
+              r.onload = function (ev) {
+                var img = new Image();
+                img.onload = function () {
+                  try {
+                    var maxD = 960, tw = img.width, th = img.height;
+                    if (tw > maxD || th > maxD) {
+                      if (tw >= th) { th = Math.round((th * maxD) / tw); tw = maxD; }
+                      else { tw = Math.round((tw * maxD) / th); th = maxD; }
+                    }
+                    var cv = document.createElement("canvas"); cv.width = tw; cv.height = th;
+                    cv.getContext("2d").drawImage(img, 0, 0, tw, th);
+                    var url = cv.toDataURL("image/jpeg", 0.8);
+                    var pid = makeId("ph");
+                    savePhoto(pid, url).then(function () {
+                      wk.photos.push({ id: pid, capZh: "", capEn: "", frame: "polaroid", fit: "cover" });
+                      saveState(); renderLogTab(); showToast(t("tPhotoAdd"));
+                    });
+                  } catch (err) {}
+                };
+                img.src = ev.target.result;
+              };
+              r.readAsDataURL(file);
+            } catch (err) {}
+          })(files[i]);
+        }
+      }
+
+      function renderPhotoList(wk) {
+        var box = document.getElementById("l-plist"); if (!box) return;
+        if (!wk.photos.length) { box.innerHTML = "<div style=\"font-size:12px;color:var(--ink-muted);\">" + t("noPhotos") + "</div>"; return; }
+        var lang = state.profile.lang;
+        Promise.all(wk.photos.map(function (p) { return loadPhoto(p.id); })).then(function (urls) {
+          box.innerHTML = wk.photos.map(function (p, i) {
+            return "<div class=\"photo-item\"><img class=\"photo-thumb\" src=\"" + (urls[i] || "") + "\" alt=\"photo\">" +
+              "<div style=\"display:flex;flex-direction:column;gap:5px;\">" +
+                "<input type=\"text\" class=\"p-cap\" data-i=\"" + i + "\" placeholder=\"" + t("capPh") + "\" value=\"" + esc(lang === "en" ? p.capEn : p.capZh) + "\">" +
+                "<div style=\"display:flex;gap:5px;flex-wrap:wrap;\">" +
+                  "<select class=\"p-fr\" data-i=\"" + i + "\" style=\"width:auto;min-height:28px;padding:2px 6px;font-size:11px;\"><option value=\"polaroid\"" + (p.frame === "polaroid" ? " selected" : "") + ">" + t("framePolaroid") + "</option><option value=\"stamp\"" + (p.frame === "stamp" ? " selected" : "") + ">" + t("frameStamp") + "</option></select>" +
+                  "<select class=\"p-fit\" data-i=\"" + i + "\" style=\"width:auto;min-height:28px;padding:2px 6px;font-size:11px;\"><option value=\"cover\"" + (p.fit !== "contain" ? " selected" : "") + ">" + t("fitCover") + "</option><option value=\"contain\"" + (p.fit === "contain" ? " selected" : "") + ">" + t("fitContain") + "</option></select>" +
+                  "<button type=\"button\" class=\"btn sm p-del\" data-i=\"" + i + "\" style=\"color:var(--vermilion);\">" + t("delBtn") + "</button>" +
+                "</div></div></div>";
+          }).join("");
+          box.querySelectorAll(".p-cap").forEach(function (el) { el.oninput = function (e) { var ph = wk.photos[Number(el.dataset.i)]; if (lang === "en") ph.capEn = e.target.value; else ph.capZh = e.target.value; saveState(); }; });
+          box.querySelectorAll(".p-fr").forEach(function (el) { el.onchange = function (e) { wk.photos[Number(el.dataset.i)].frame = e.target.value; saveState(); }; });
+          box.querySelectorAll(".p-fit").forEach(function (el) { el.onchange = function (e) { wk.photos[Number(el.dataset.i)].fit = e.target.value; saveState(); }; });
+          box.querySelectorAll(".p-del").forEach(function (el) { el.onclick = function () { var rem = wk.photos.splice(Number(el.dataset.i), 1)[0]; if (rem) removePhoto(rem.id); saveState(); renderLogTab(); }; });
+        });
+      }
+
+      /* =================================================================
+         8. TAB 2: 200mm x 200mm SPREAD PREVIEW & OVERFLOW ENGINE
+         ================================================================= */
+      function renderAppleVisual(meta, wk) {
+        if (meta.id === "W00") return uiIcon("appleSlice", "#BA4E41", 40);
+        if (meta.w >= 28 && meta.w <= 42) {
+          var aH = wk.aH || roundHalf(meta.lenCm / 7.5);
+          var aW = wk.aW || roundHalf(meta.wtG / 180);
+          var full = Math.floor(aW);
+          var half = (aW - full) >= 0.35;
+          var rH = Math.min(7, Math.max(1, Math.round(aH)));
+          var ruler = "<div style=\"display:flex;flex-direction:column-reverse;gap:0.35mm;padding-right:1mm;border-right:1px solid #A8825C;\">";
+          for (var r = 0; r < rH; r++) ruler += uiIcon("apple", "#BA4E41", 11);
+          ruler += "</div>";
+          var g = "<div class=\"apple-grid-20\">";
+          for (var n = 1; n <= 20; n++) {
+            g += "<div class=\"apple-slot\">" + (n <= full ? uiIcon("apple", "#BA4E41", 12) : (n === full + 1 && half ? uiIcon("appleHalf", "#BA4E41", 12) : "<span style=\"width:2mm;height:2mm;border-radius:50%;border:1px dotted #C6B9A4;display:block;\"></span>")) + "</div>";
+          }
+          g += "</div>";
+          return ruler + g;
+        }
+        return uiIcon("apple", meta.tri === 1 ? "#9BAE8C" : "#B9BD62", 38);
+      }
+
+      function renderPreviewTab() {
+        var p = state.profile;
+        var lang = p.lang;
+        var idx = getIdx(activeWeek);
+        var meta = WEEKS[idx];
+        var wk = state.weeks[activeWeek];
+        var dates = getWeekDate(meta);
+
+        var opts = WEEKS.map(function (it) {
+          return "<option value=\"" + it.id + "\"" + (it.id === activeWeek ? " selected" : "") + ">" + it.id + " · " + esc(lang === "en" ? it.appleEn : it.appleZh) + "</option>";
+        }).join("");
+
+        document.getElementById("preview-bar").innerHTML =
+          "<div class=\"pb-group\">" +
+            "<button type=\"button\" class=\"btn sm\" id=\"pv-prev\">&larr;</button>" +
+            "<select id=\"pv-wk\" style=\"width:auto;min-height:30px;padding:2px 7px;font-size:12px;font-weight:700;\">" + opts + "</select>" +
+            "<button type=\"button\" class=\"btn sm\" id=\"pv-next\">&rarr;</button>" +
+            "<span class=\"badge t1\" id=\"pv-ov\">" + t("ovOk") + "</span>" +
+          "</div>" +
+          "<div class=\"pb-group\">" +
+            "<div class=\"seg\" id=\"pv-zoom\"><button type=\"button\" data-v=\"both\"" + (p.zoom === "both" ? " class=\"active\"" : "") + ">" + t("pvSpread") + "</button><button type=\"button\" data-v=\"single\"" + (p.zoom === "single" ? " class=\"active\"" : "") + ">" + t("pvSingle") + "</button></div>" +
+            "<button type=\"button\" class=\"btn sm\" id=\"pv-flip\">" + (p.flip ? t("pvFlipRL") : t("pvFlipLR")) + "</button>" +
+            "<select id=\"pv-paper\" style=\"width:auto;min-height:30px;padding:2px 6px;font-size:11px;\"><option value=\"grid\"" + (p.paper === "grid" ? " selected" : "") + ">" + t("paperGrid") + "</option><option value=\"dot\"" + (p.paper === "dot" ? " selected" : "") + ">" + t("paperDot") + "</option><option value=\"blank\"" + (p.paper === "blank" ? " selected" : "") + ">" + t("paperBlank") + "</option></select>" +
+            "<select id=\"pv-wm\" style=\"width:auto;min-height:30px;padding:2px 6px;font-size:11px;\"><option value=\"delta\"" + (p.weightMode === "delta" ? " selected" : "") + ">" + t("wmDelta") + "</option><option value=\"full\"" + (p.weightMode === "full" ? " selected" : "") + ">" + t("wmFull") + "</option><option value=\"hidden\"" + (p.weightMode === "hidden" ? " selected" : "") + ">" + t("wmHidden") + "</option></select>" +
+            "<button type=\"button\" class=\"btn sm fuji\" id=\"pv-print\">" + t("printBtn") + "</button>" +
+          "</div>";
+
+        document.getElementById("pv-prev").onclick = function () { activeWeek = WEEKS[Math.max(0, idx - 1)].id; renderPreviewTab(); };
+        document.getElementById("pv-next").onclick = function () { activeWeek = WEEKS[Math.min(WEEKS.length - 1, idx + 1)].id; renderPreviewTab(); };
+        document.getElementById("pv-wk").onchange = function (e) { activeWeek = e.target.value; renderPreviewTab(); };
+        document.querySelectorAll("#pv-zoom button").forEach(function (b) { b.onclick = function () { p.zoom = b.dataset.v; saveState(); renderPreviewTab(); }; });
+        document.getElementById("pv-flip").onclick = function () { p.flip = !p.flip; saveState(); renderPreviewTab(); };
+        document.getElementById("pv-paper").onchange = function (e) { p.paper = e.target.value; saveState(); renderPreviewTab(); };
+        document.getElementById("pv-wm").onchange = function (e) { p.weightMode = e.target.value; saveState(); renderPreviewTab(); };
+        document.getElementById("pv-print").onclick = function () { try { window.print(); } catch (e) {} };
+
+        var accent = meta.id === "W12" ? "#9E232B" : (meta.id === "W20" || meta.id === "W21" ? "#2C4A6E" : (meta.tri === 0 ? "#A8825C" : (meta.tri === 1 ? "#9BAE8C" : (meta.tri === 2 ? "#B9BD62" : "#BA4E41"))));
+        var accentSoft = meta.id === "W12" ? "#F7E6E7" : (meta.id === "W20" || meta.id === "W21" ? "#E5EEF4" : (meta.tri === 0 ? "#F4EAD6" : (meta.tri === 1 ? "#EEF2EB" : (meta.tri === 2 ? "#F5F6E6" : "#F7E8E5"))));
+        var paperCls = "paper-" + p.paper;
+        var edCls = "ed-" + lang;
+
+        var leftTravelHtml = "";
+        var rightSpecialHtml = "";
+
+        if (meta.id === "W00") {
+          leftTravelHtml = "<div class=\"bp-travel-hero\">" + HERO_NYC + "<div style=\"text-align:right;font-size:6.2pt;font-family:var(--font-mono);color:#A8825C;\"><strong>NYC → BER</strong><br>2026-11-23</div></div>";
+        } else if (meta.id === "W12") {
+          leftTravelHtml = "<div class=\"bp-route-strip\"><div class=\"bp-route-line\"></div>" +
+            "<div class=\"bp-route-node\">" + EKI.ber_tower.svg + "<span>BER</span></div>" +
+            "<div class=\"bp-route-node\">" + EKI[wk.istIcon || "ist_dome"].svg + "<span>IST</span></div>" +
+            "<div class=\"bp-route-node\">" + EKI[wk.tpeIcon || "tpe_101"].svg + "<span>TPE</span></div></div>";
+          rightSpecialHtml = "<div class=\"bp-ticket\"><div class=\"bp-ticket-hd\"><span>" + t("tkTitleFlight") + "</span><span>BER→IST→TPE</span></div>" +
+            "<div class=\"bp-ticket-body\"><div><strong>" + t("travelSeatLbl") + ":</strong> " + esc(wk.tkSeat || "—") + "</div><div><strong>" + t("travelDrinkLbl") + ":</strong> " + esc(lang === "en" ? wk.tkDrinkEn : wk.tkDrinkZh) + "</div></div></div>" +
+            "<div class=\"bp-lny-strip\">" +
+              "<div class=\"bp-lny-box\">" + EKI.lantern.svg + "<span>2/5 " + (lang === "en" ? "Eve" : "除夕") + "</span></div>" +
+              "<div class=\"bp-lny-box\">" + EKI.goat.svg + "<span>2/6 " + (lang === "en" ? "Goat Year" : "丁未初一") + "</span></div>" +
+              "<div class=\"bp-lny-box\">" + EKI.orange.svg + "<span>2/7 " + (lang === "en" ? "Day 2" : "初二吉") + "</span></div></div>";
+        } else if (meta.id === "W13") {
+          rightSpecialHtml = "<div class=\"bp-ticket\"><div class=\"bp-ticket-hd\"><span>" + t("dualBookTitle") + "</span><span>W13</span></div>" +
+            "<div class=\"bp-ticket-body\"><div><strong>" + t("deBook") + ":</strong> " + esc(wk.deNote || "—") + "</div><div><strong>" + t("twBook") + ":</strong> " + esc(wk.twNote || "—") + "</div></div></div>";
+        } else if (meta.id === "W14" || meta.id === "W15") {
+          leftTravelHtml = "<div class=\"bp-travel-hero\">" + HERO_TRAIN + (meta.id === "W14" ? "<span class=\"bp-stamp\" style=\"font-size:5.6pt;\">" + (lang === "en" ? "2027.02.15 · Ch.2" : "2027.02.15 升格第二孕期") + "</span>" : "") + "</div>" +
+            "<div class=\"bp-route-strip\"><div class=\"bp-route-line\"></div>" + (wk.stops || []).map(function (st) { return "<div class=\"bp-route-node\">" + EKI[st.icon].svg + "<span>" + esc(lang === "en" ? st.en : st.zh) + "</span></div>"; }).join("") + "</div>";
+          rightSpecialHtml = "<div class=\"bp-ticket\"><div class=\"bp-ticket-hd\"><span>" + t("tkTitleRail") + "</span><span>" + meta.id + "</span></div><div class=\"bp-ticket-body\">" +
+            (wk.stops || []).map(function (st) { return "<div class=\"bp-ticket-row\">" + EKI[st.icon].svg + "<span>" + esc(st.date) + " " + esc(lang === "en" ? st.en : st.zh) + "</span></div>"; }).join("") +
+            "</div></div>";
+        } else if (meta.id === "W20" || meta.id === "W21") {
+          leftTravelHtml = "<div class=\"bp-travel-hero\">" + HERO_SHIP + "<span class=\"bp-stamp\" style=\"border-color:#2C4A6E;color:#2C4A6E;font-size:5.6pt;\">HALFWAY · 50%</span></div>";
+          rightSpecialHtml = "<div class=\"bp-ticket\"><div class=\"bp-ticket-hd\"><span>" + t("tkTitleCruise") + "</span><span>2027.04</span></div><div class=\"bp-ticket-body\">" +
+            (wk.ports || []).map(function (pt) { return "<div class=\"bp-ticket-row\">" + EKI[pt.icon].svg + "<span>" + esc(pt.date) + " " + esc(lang === "en" ? pt.en : pt.zh) + "</span></div>"; }).join("") +
+            "<div class=\"bp-ticket-note\">" + t("travelNoteRef") + "</div></div></div>";
+        }
+
+        var weightDisp = "";
+        if (p.weightMode !== "hidden" && wk.weight !== "") {
+          var cw = parseFloat(wk.weight), bw = parseFloat(p.baseWeight);
+          if (!isNaN(cw)) {
+            var ds = !isNaN(bw) ? ((cw - bw >= 0 ? "+" : "") + (cw - bw).toFixed(1) + " kg") : "";
+            weightDisp = p.weightMode === "delta" ? ds : (cw.toFixed(1) + " kg" + (ds ? " (" + ds + ")" : ""));
+          }
+        }
+
+        var diaryFull = lang === "en" ? wk.diaryEn : wk.diaryZh;
+        var stickyTxt = lang === "en" ? wk.stickyEn : wk.stickyZh;
+        var showSticky = stickyTxt && stickyTxt.trim() && !(p.privacy === "public" && wk.stickyPriv);
+        var papaTxt = lang === "en" ? wk.papaEn : wk.papaZh;
+        var devAct = lang === "en" ? wk.devEn : wk.devZh;
+        var stampTxt = lang === "en" ? wk.stampEn : wk.stampZh;
+
+        var scaler = document.getElementById("spread-scaler");
+        Promise.all((wk.photos || []).map(function (ph) { return loadPhoto(ph.id); })).then(function (urls) {
+          var photosHtml = wk.photos.length
+            ? "<div class=\"bp-photo-grid" + (wk.photos.length === 1 ? " cnt-1" : "") + "\">" + wk.photos.map(function (ph, i) {
+                return "<div class=\"bp-pframe style-" + esc(ph.frame) + (ph.fit === "contain" ? " fit-contain" : "") + "\"><img src=\"" + (urls[i] || "") + "\" alt=\"photo\"><div class=\"bp-pcap\">" + esc(lang === "en" ? ph.capEn : ph.capZh) + "</div></div>";
+              }).join("") + "</div>"
+            : "<div style=\"text-align:center;color:var(--ink-faint);font-size:8pt;border:1px dashed var(--border);border-radius:3mm;padding:18mm 8mm;\">" + t("noPhotoBook") + "</div>";
+
+          scaler.innerHTML =
+            "<div class=\"book-spread" + (p.flip ? " flipped" : "") + "\" style=\"--accent:" + accent + ";--accent-soft:" + accentSoft + ";\">" +
+              "<div class=\"book-page left-page " + paperCls + " " + edCls + "\"><div class=\"page-safe\">" +
+                "<div class=\"bp-header\"><div class=\"bp-plu\"><small>" + (meta.id === "W00" ? "ORIGIN" : "PLU") + "</small><strong>" + meta.id + "</strong></div><div class=\"bp-meta-r\"><strong>" + esc(lang === "en" ? meta.appleEn : meta.appleZh) + "</strong><span>" + esc(dates || t("noEt")) + "</span></div></div>" +
+                "<div class=\"bp-sub\">" + esc(lang === "en" ? meta.logEn : meta.logZh) + "</div>" +
+                leftTravelHtml +
+                (wk.tripOn ? "<div class=\"bp-trip-banner\">" + uiIcon("bag", "#A8825C", 14) + " <strong>" + esc(wk.tripRoute || wk.tripLabel) + "</strong> " + esc(wk.tripNote) + "</div>" : "") +
+                "<div class=\"bp-baby-card\"><div class=\"bp-washi" + (meta.id === "W20" || meta.id === "W21" ? " striped" : "") + "\"></div>" +
+                  "<div class=\"bp-apple-art\">" + renderAppleVisual(meta, wk) + "</div>" +
+                  "<div class=\"bp-dev\">" +
+                    (wk.devMode !== "override" ? "<div class=\"bp-dev-def\">" + esc(lang === "en" ? meta.devEn : meta.devZh) + "</div>" : "") +
+                    (wk.devMode !== "default" && devAct ? "<div><strong>" + esc(babyLabel(lang)) + ": </strong>" + esc(devAct) + "</div>" : "") +
+                    (stampTxt ? "<span class=\"bp-stamp\">" + esc(stampTxt) + "</span>" : "") +
+                  "</div></div>" +
+                "<div class=\"bp-cond\"><span>" + t("energyLabel") + " " + wk.energy + "%</span>" + wk.syms.map(function (sd) { return "<span class=\"bp-tag\">" + esc(symLabel(sd)) + "</span>"; }).join("") + (weightDisp ? "<span class=\"bp-weight\">" + esc(weightDisp) + "</span>" : "") + "</div>" +
+                "<div class=\"bp-diary\" id=\"pv-diary\">" + esc(diaryFull) + "</div>" +
+                (showSticky ? "<div class=\"bp-sticky\"><span class=\"bp-clip\">" + uiIcon("clip") + "</span>" + esc(stickyTxt) + "</div>" : "") +
+                "<div class=\"bp-footer\"><span>" + esc(bookTitle(lang)) + "</span><span>" + meta.id + "</span></div>" +
+              "</div></div>" +
+              "<div class=\"book-page right-page " + paperCls + " " + edCls + "\"><div class=\"page-safe\">" +
+                rightSpecialHtml +
+                "<div class=\"bp-photos\">" + photosHtml + "</div>" +
+                (papaTxt && papaTxt.trim() ? "<div class=\"bp-papa\"><small>" + esc(p2Label(lang)) + " · " + t("papaTitle") + "</small><div>" + esc(papaTxt) + "</div></div>" : "") +
+                "<div class=\"bp-footer\"><span>" + esc(p1Label(lang)) + " &amp; " + esc(p2Label(lang)) + "</span><span>" + meta.id + " · R</span></div>" +
+              "</div></div>" +
+            "</div><div id=\"pv-memo-wrap\"></div>";
+
+          var dBox = document.getElementById("pv-diary");
+          var memoWrap = document.getElementById("pv-memo-wrap");
+          var ov = document.getElementById("pv-ov");
+          var tier = 0;
+          if (dBox && dBox.scrollHeight > dBox.clientHeight + 2) { tier = 1; dBox.style.lineHeight = lang === "en" ? "1.34" : "1.48"; }
+          if (dBox && dBox.scrollHeight > dBox.clientHeight + 2) { tier = 2; dBox.style.fontSize = lang === "en" ? "7.8pt" : "8.2pt"; }
+          if (dBox && dBox.scrollHeight > dBox.clientHeight + 2) {
+            tier = 3;
+            var lo = 0, hi = diaryFull.length, cut = Math.floor(diaryFull.length * 0.5);
+            for (var s = 0; s < 12; s++) {
+              var mid = Math.floor((lo + hi) / 2);
+              dBox.textContent = diaryFull.slice(0, mid);
+              if (dBox.scrollHeight <= dBox.clientHeight + 2) { cut = mid; lo = mid + 1; } else { hi = mid - 1; }
+            }
+            dBox.textContent = diaryFull.slice(0, cut).trim() + "\n" + t("contCue");
+            memoWrap.innerHTML = "<div class=\"memo-sheet " + edCls + "\" style=\"margin-top:12px;\"><span class=\"memo-badge\">" + t("memoBadge") + " · " + meta.id + " p.2</span><div class=\"memo-text\">" + esc(diaryFull.slice(cut).trim()) + "</div></div>";
+          }
+          if (ov) {
+            ov.textContent = tier === 0 ? t("ovOk") : (tier === 1 ? t("ovT1") : (tier === 2 ? t("ovT2") : t("ovT3")));
+            ov.className = "badge " + (tier === 3 ? "t3" : (tier >= 1 ? "t2" : "t1"));
+          }
+          applyScale();
+        });
+      }
+
+      function applyScale() {
+        var vp = document.getElementById("spread-viewport");
+        var scaler = document.getElementById("spread-scaler");
+        var spread = scaler.querySelector(".book-spread"); if (!spread) return;
+        var isSingle = state.profile.zoom === "single";
+        var rp = spread.querySelector(".right-page"); if (rp) rp.style.display = isSingle ? "none" : "block";
+        var rawW = (isSingle ? 200 : 400) * 3.7795;
+        var s = Math.min(1, Math.max(0.24, (vp.clientWidth - 20) / rawW));
+        scaler.style.transform = "scale(" + s.toFixed(3) + ")";
+        var memo = document.getElementById("pv-memo-wrap");
+        scaler.style.width = (rawW * s) + "px";
+        scaler.style.height = ((spread.offsetHeight + (memo ? memo.offsetHeight : 0)) * s) + "px";
+      }
+
+      /* =================================================================
+         9. TAB 3: INDEX, COVER, SPINE, 43-SLOT TIMELINE & DUAL CURVE
+         ================================================================= */
+      function buildDualCurveSvg() {
+        var pts = [];
+        WEEKS.forEach(function (w) { if (w.w >= 4 && w.w <= 42) pts.push({ w: w.w, a: w.wtG / 180 }); });
+        var babyLine = pts.map(function (pt) {
+          return (22 + ((pt.w - 4) / 38) * 276).toFixed(1) + "," + (62 - Math.min(1, pt.a / 21) * 52).toFixed(1);
+        }).join(" ");
+        var momLine = "";
+        if (state.profile.weightMode !== "hidden") {
+          var mw = [];
+          WEEKS.forEach(function (w) { var v = parseFloat(state.weeks[w.id].weight); if (!isNaN(v)) mw.push({ w: w.w, v: v }); });
+          if (mw.length >= 2) {
+            var minV = Math.min.apply(null, mw.map(function (m) { return m.v; })) - 1;
+            var maxV = Math.max.apply(null, mw.map(function (m) { return m.v; })) + 1;
+            var span = Math.max(1, maxV - minV);
+            momLine = "<polyline fill=\"none\" stroke=\"#5E7351\" stroke-width=\"2\" stroke-dasharray=\"4 2\" points=\"" + mw.map(function (m) {
+              return (22 + ((m.w - 4) / 38) * 276).toFixed(1) + "," + (62 - ((m.v - minV) / span) * 48).toFixed(1);
+            }).join(" ") + "\"/>";
+          }
+        }
+        return "<svg viewBox=\"0 0 310 74\" width=\"100%\" height=\"78\" style=\"background:#FAF6EE;border:1px solid var(--border);border-radius:10px;\"><line x1=\"20\" y1=\"62\" x2=\"300\" y2=\"62\" stroke=\"#DCD3C3\" stroke-width=\"1\"/><polyline fill=\"none\" stroke=\"#BA4E41\" stroke-width=\"2.2\" points=\"" + babyLine + "\"/>" + momLine + "<text x=\"22\" y=\"71\" font-size=\"7\" fill=\"#72675B\" font-family=\"IBM Plex Mono, monospace\">W04</text><text x=\"152\" y=\"71\" font-size=\"7\" fill=\"#72675B\" font-family=\"IBM Plex Mono, monospace\">W20</text><text x=\"284\" y=\"71\" font-size=\"7\" fill=\"#72675B\" font-family=\"IBM Plex Mono, monospace\">W42</text></svg>";
+      }
+
+      function renderTocTab() {
+        var lang = state.profile.lang;
+        var incStd = WEEKS.filter(function (w) { return w.id !== "W00" && w.id !== "HARVEST" && isIncluded(w.id); });
+        var rawPages = 2 + 2 + 2 + 6 + incStd.length * 2 + 2 + 2;
+        var padded = Math.ceil(rawPages / 4) * 4;
+        var pg = 4;
+
+        document.getElementById("toc-col").innerHTML =
+          "<div class=\"card\"><div class=\"card-hd\"><h2 class=\"card-title\">" + t("coverTitle") + "</h2><span class=\"badge t0\">20×20 cm</span></div>" +
+            "<div class=\"cover-wrap\">" +
+              "<div class=\"cover-mini\"><span style=\"font-size:8.5px;letter-spacing:0.12em;color:var(--ink-muted);\">ORCHARD JOURNAL</span><div>" + uiIcon("appleSlice", "#BA4E41", 46) + "<div style=\"font-size:15px;font-weight:700;margin-top:5px;\">" + esc(bookTitle(lang)) + "</div></div><div style=\"font-size:9.5px;color:var(--ink-muted);\">NYC → BER</div></div>" +
+              "<div class=\"spine-mini\">" + esc(bookTitle(lang)) + " · 2026–2027</div>" +
+              "<div class=\"cover-mini\" style=\"justify-content:center;gap:8px;\"><div style=\"font-size:9.5px;color:var(--ink-muted);line-height:1.5;\">" + t("backBlurb") + "</div><svg viewBox=\"0 0 60 22\" width=\"60\" height=\"22\"><g fill=\"#3E3832\"><rect x=\"2\" y=\"0\" width=\"2\" height=\"22\"/><rect x=\"6\" y=\"0\" width=\"1\" height=\"22\"/><rect x=\"10\" y=\"0\" width=\"3\" height=\"22\"/><rect x=\"16\" y=\"0\" width=\"1.5\" height=\"22\"/><rect x=\"22\" y=\"0\" width=\"2.5\" height=\"22\"/><rect x=\"28\" y=\"0\" width=\"1\" height=\"22\"/><rect x=\"34\" y=\"0\" width=\"3\" height=\"22\"/><rect x=\"42\" y=\"0\" width=\"1.5\" height=\"22\"/><rect x=\"48\" y=\"0\" width=\"2\" height=\"22\"/><rect x=\"54\" y=\"0\" width=\"2\" height=\"22\"/></g></svg><span style=\"font-size:8px;font-family:var(--font-mono);color:var(--ink-faint);\">ORIGIN: NYC · BER</span></div>" +
+            "</div></div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("tocCountTitle") + "</h3><span class=\"badge t1\">" + padded + " p.</span></div><div style=\"font-size:12.4px;color:var(--ink-muted);\">" + t("tocCountDesc", { n: incStd.length, r: rawPages, p: padded }) + "</div></div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("divTitle") + "</h3></div><div class=\"field-row cols-3\">" +
+            "<div class=\"badge t1\" style=\"justify-content:center;padding:8px;\">01 · " + t("tri1") + "</div>" +
+            "<div class=\"badge t2\" style=\"justify-content:center;padding:8px;\">02 · " + t("tri2") + "</div>" +
+            "<div class=\"badge t3\" style=\"justify-content:center;padding:8px;\">03 · " + t("tri3") + "</div>" +
+          "</div></div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("curveTitle") + "</h3><span class=\"badge\">" + t("curveBaby") + " / " + t("curveMom") + "</span></div>" + buildDualCurveSvg() + "</div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("mapTitle") + "</h3></div><div class=\"timeline-grid\">" +
+            "<div class=\"tl-cell included t0\" data-j=\"W00\">" + uiIcon("plane", "#A8825C", 13) + "<span>W00</span></div>" +
+            "<div class=\"tl-trans\">" + t("transNote") + "</div>" +
+            WEEKS.filter(function (w) { return w.w >= 4 && w.w <= 42; }).map(function (w) {
+              var inc = isIncluded(w.id);
+              return "<div class=\"tl-cell " + (inc ? "included t" + w.tri : "skipped") + "\" data-j=\"" + w.id + "\">" + (inc ? uiIcon("apple", w.tri === 3 ? "#BA4E41" : (w.tri === 2 ? "#B9BD62" : "#9BAE8C"), 13) : "<span style=\"font-size:9px;\">zz</span>") + "<span>" + w.id + "</span></div>";
+            }).join("") +
+          "</div></div>" +
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("incListTitle") + "</h3></div>" +
+            WEEKS.map(function (w) {
+              var inc = isIncluded(w.id);
+              var label = inc ? ("p." + String(pg).padStart(2, "0")) : t("restLabel");
+              if (inc) pg += 2;
+              return "<div class=\"toc-row\"><span><strong>" + w.id + "</strong> " + esc(lang === "en" ? w.appleEn : w.appleZh) + "</span><span style=\"font-size:11.2px;color:var(--ink-muted);\">" + label + "</span></div>";
+            }).join("") +
+          "</div>";
+
+        document.querySelectorAll("[data-j]").forEach(function (el) { el.onclick = function () { activeWeek = el.dataset.j; switchTab("log"); }; });
+      }
+
+      /* =================================================================
+         10. TAB 4: BACKUP, PURE-JS STORE ZIP & PWA COMPANION CARD
+         ================================================================= */
+      function updatePwaStatusBadge() {
+        var el = document.getElementById("pwa-status-badge"); if (!el) return;
+        if (navigator.onLine === false) {
+          el.className = "badge warn";
+          el.textContent = t("pwaStatusOffline");
+          return;
+        }
+        var isHttpOk = location.protocol === "https:" || location.hostname === "localhost";
+        if (!isHttpOk || !("serviceWorker" in navigator)) {
+          el.className = "badge";
+          el.textContent = t("pwaStatusPreview");
+          return;
+        }
+        try {
+          navigator.serviceWorker.getRegistration("./").then(function (reg) {
+            if (reg && (reg.active || reg.installing || reg.waiting)) {
+              el.className = "badge ok";
+              el.textContent = t("pwaStatusReady");
+            } else {
+              el.className = "badge warn";
+              el.textContent = t("pwaStatusNoSw");
+            }
+          }).catch(function () {
+            el.className = "badge warn";
+            el.textContent = t("pwaStatusNoSw");
+          });
+        } catch (e) {
+          el.className = "badge";
+          el.textContent = t("pwaStatusPreview");
+        }
+      }
+
+      function renderBackupTab() {
+        var phCount = WEEKS.reduce(function (s, w) { return s + state.weeks[w.id].photos.length; }, 0);
+        document.getElementById("backup-col").innerHTML =
+          /* Offline PWA Companion Files & Status Card */
+          "<div class=\"card\">" +
+            "<div class=\"card-hd\"><h2 class=\"card-title\">" + uiIcon("apple", "#F7E8E5", 18) + " " + t("pwaTitle") + "</h2><span class=\"badge\" id=\"pwa-status-badge\">…</span></div>" +
+            "<div class=\"field-row cols-3\" style=\"margin-bottom:8px;\">" +
+              "<button type=\"button\" class=\"btn primary\" id=\"dl-sw\">" + t("pwaDlSw") + "</button>" +
+              "<button type=\"button\" class=\"btn\" id=\"dl-manifest\">" + t("pwaDlManifest") + "</button>" +
+              "<button type=\"button\" class=\"btn\" id=\"dl-icon\">" + t("pwaDlIcon") + "</button>" +
+            "</div>" +
+            "<div style=\"font-size:11.6px;color:var(--ink-muted);line-height:1.55;\">" + t("pwaNote") + "</div>" +
+          "</div>" +
+          /* Backup & Restore Card */
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("backupTitle") + "</h3><span class=\"badge t1\">" + t("photosSaved") + phCount + "</span></div>" +
+            "<label class=\"switch-label\" style=\"margin-bottom:10px;\"><input type=\"checkbox\" id=\"b-excl\" checked><span>" + t("exclPriv") + "</span></label>" +
+            "<div class=\"field-row cols-2\"><button type=\"button\" class=\"btn primary\" id=\"b-json\">" + t("expJson") + "</button><button type=\"button\" class=\"btn fuji\" id=\"b-zip\">" + t("expZip") + "</button></div>" +
+            "<div style=\"margin-top:9px;\"><label class=\"btn\" style=\"width:100%;cursor:pointer;\">" + t("impBtn") + "<input type=\"file\" accept=\".json,.zip\" id=\"b-imp\" hidden></label></div>" +
+          "</div>" +
+          /* Changelog Card */
+          "<div class=\"card\"><div class=\"card-hd\"><h3 class=\"card-title\">" + t("changelogTitle") + "</h3><span class=\"badge t1\">v" + APP_VERSION + "</span></div>" +
+            "<div style=\"font-size:12px;color:var(--ink-muted);line-height:1.65;display:flex;flex-direction:column;gap:4px;\">" +
+              "<div>" + t("changelogV111") + "</div>" +
+              "<div>" + t("changelogV110") + "</div>" +
+              "<div>" + t("changelogV100") + "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div class=\"card\" style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;\">" +
+            "<button type=\"button\" class=\"btn sm\" id=\"b-wiz\">" + t("wizReopen") + "</button>" +
+            "<button type=\"button\" class=\"btn sm\" id=\"b-clr\" style=\"color:var(--vermilion);\">" + t("clearBtn") + "</button>" +
+          "</div>";
+
+        document.getElementById("dl-sw").onclick = function () {
+          downloadBlob(new Blob([COMPANION_SW], { type: "text/javascript;charset=utf-8" }), "sw.js");
+          showToast(t("tDownloaded", { f: "sw.js" }));
+        };
+        document.getElementById("dl-manifest").onclick = function () {
+          downloadBlob(new Blob([COMPANION_MANIFEST], { type: "application/json;charset=utf-8" }), "manifest.json");
+          showToast(t("tDownloaded", { f: "manifest.json" }));
+        };
+        document.getElementById("dl-icon").onclick = function () {
+          downloadBlob(new Blob([COMPANION_ICON_SVG], { type: "image/svg+xml;charset=utf-8" }), "icon.svg");
+          showToast(t("tDownloaded", { f: "icon.svg" }));
+        };
+
+        document.getElementById("b-wiz").onclick = openSetupWizard;
+        document.getElementById("b-json").onclick = function () {
+          var payload = buildExportPayload(document.getElementById("b-excl").checked);
+          downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "project-apple-v" + APP_VERSION + "-backup.json");
+          showToast(t("tExpJson"));
+        };
+        document.getElementById("b-zip").onclick = exportStoreZip;
+        document.getElementById("b-imp").onchange = handleImport;
+        document.getElementById("b-clr").onclick = openClearStep1;
+        updatePwaStatusBadge();
+      }
+
+      function buildExportPayload(excl) {
+        var copy = JSON.parse(JSON.stringify(state));
+        if (excl) {
+          Object.keys(copy.weeks).forEach(function (k) {
+            if (copy.weeks[k].stickyPriv) { copy.weeks[k].stickyZh = ""; copy.weeks[k].stickyEn = ""; }
+            copy.weeks[k].weight = "";
+          });
+        }
+        return copy;
+      }
+
+      function downloadBlob(blob, name) {
+        try {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a"); a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1200);
+        } catch (e) { showToast(t("tZipFail")); }
+      }
+
+      /* Pure-JS Uncompressed STORE ZIP */
+      var CRC_TABLE = (function () {
+        var tb = [];
+        for (var i = 0; i < 256; i++) {
+          var c = i; for (var j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          tb[i] = c >>> 0;
+        }
+        return tb;
+      })();
+      function crc32(bytes) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+      function buildStoreZip(files) {
+        var enc = new TextEncoder(), locals = [], centrals = [], off = 0;
+        files.forEach(function (f) {
+          var nb = enc.encode(f.name), d = f.data, crc = crc32(d);
+          var lh = new Uint8Array(30 + nb.length), ldv = new DataView(lh.buffer);
+          ldv.setUint32(0, 0x04034b50, true); ldv.setUint16(4, 20, true); ldv.setUint16(6, 0x0800, true);
+          ldv.setUint32(14, crc, true); ldv.setUint32(18, d.length, true); ldv.setUint32(22, d.length, true); ldv.setUint16(26, nb.length, true);
+          lh.set(nb, 30); locals.push(lh, d);
+          var ch = new Uint8Array(46 + nb.length), cdv = new DataView(ch.buffer);
+          cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true); cdv.setUint16(8, 0x0800, true);
+          cdv.setUint32(16, crc, true); cdv.setUint32(20, d.length, true); cdv.setUint32(24, d.length, true); cdv.setUint16(28, nb.length, true); cdv.setUint32(42, off, true);
+          ch.set(nb, 46); centrals.push(ch); off += lh.length + d.length;
+        });
+        var cdSize = centrals.reduce(function (a, b) { return a + b.length; }, 0);
+        var eocd = new Uint8Array(22), edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true); edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true); edv.setUint32(12, cdSize, true); edv.setUint32(16, off, true);
+        return new Blob(locals.concat(centrals, [eocd]), { type: "application/zip" });
+      }
+
+      function exportStoreZip() {
+        try {
+          var enc = new TextEncoder();
+          var payload = buildExportPayload(document.getElementById("b-excl").checked);
+          var files = [
+            { name: "manifest.json", data: enc.encode(JSON.stringify({ appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString() }, null, 2)) },
+            { name: "project_apple_data.json", data: enc.encode(JSON.stringify(payload, null, 2)) }
+          ];
+          var pids = [];
+          WEEKS.forEach(function (w) { state.weeks[w.id].photos.forEach(function (ph) { pids.push(ph.id); }); });
+          Promise.all(pids.map(function (id) { return loadPhoto(id); })).then(function (urls) {
+            urls.forEach(function (u, i) {
+              if (u && u.indexOf("data:") === 0) {
+                var bin = atob(u.split(",")[1]); var arr = new Uint8Array(bin.length);
+                for (var j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+                files.push({ name: "photos/" + pids[i] + ".jpg", data: arr });
+              }
+            });
+            downloadBlob(buildStoreZip(files), "project-apple-v" + APP_VERSION + "-full.zip");
+            showToast(t("tExpZip"));
+          }).catch(function () { showToast(t("tZipFail")); });
+        } catch (e) { showToast(t("tZipFail")); }
+      }
+
+      function handleImport(e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        file.text().then(function (txt) {
+          try {
+            var incoming = JSON.parse(txt);
+            if (!incoming || !incoming.weeks) throw new Error("bad");
+            var def = createDefaultState();
+            state.profile = Object.assign({}, def.profile, incoming.profile || {});
+            state.harvest = Object.assign({}, def.harvest, incoming.harvest || {});
+            Object.keys(def.weeks).forEach(function (k) { if (incoming.weeks[k]) state.weeks[k] = Object.assign({}, def.weeks[k], incoming.weeks[k]); });
+            saveState(); renderChrome(); renderActiveTab(); showToast(t("tImpOk"));
+          } catch (err) { showToast(t("tImpFail")); }
+        }).catch(function () { showToast(t("tImpFail")); });
+      }
+
+      function openClearStep1() {
+        var modal = document.getElementById("confirm-modal");
+        document.getElementById("confirm-card").innerHTML =
+          "<h3 style=\"margin:0 0 8px;\">" + t("clearTitle") + "</h3><p style=\"margin:0 0 14px;font-size:12.6px;color:var(--ink-muted);\">" + t("clearDesc") + "</p>" +
+          "<div style=\"display:flex;justify-content:flex-end;gap:8px;\"><button type=\"button\" class=\"btn\" id=\"c-no\">" + t("cancel") + "</button><button type=\"button\" class=\"btn fuji\" id=\"c-step2\">" + t("nextConfirm") + "</button></div>";
+        modal.classList.add("show");
+        document.getElementById("c-no").onclick = function () { modal.classList.remove("show"); };
+        document.getElementById("c-step2").onclick = function () {
+          document.getElementById("confirm-card").innerHTML =
+            "<h3 style=\"margin:0 0 8px;color:var(--vermilion);\">" + t("clearTitle") + "</h3><p style=\"margin:0 0 14px;font-size:12.8px;\">" + t("clearSecond") + "</p>" +
+            "<div style=\"display:flex;justify-content:flex-end;gap:8px;\"><button type=\"button\" class=\"btn\" id=\"c-no2\">" + t("cancel") + "</button><button type=\"button\" class=\"btn fuji\" id=\"c-yes\">" + t("confirmClear") + "</button></div>";
+          document.getElementById("c-no2").onclick = function () { modal.classList.remove("show"); };
+          document.getElementById("c-yes").onclick = function () {
+            safeClearLS(LS_KEY); state = createDefaultState(); modal.classList.remove("show");
+            renderChrome(); renderActiveTab(); showToast(t("tCleared"));
+          };
+        };
+      }
+
+      /* =================================================================
+         11. GLOBAL ERROR RECOVERY & SAFE BOOT
+         ================================================================= */
+      function showFatal(msg) {
+        var bar = document.getElementById("fatal-bar");
+        var txt = document.getElementById("fatal-msg");
+        if (bar && txt) { txt.textContent = "Error: " + msg; bar.classList.add("show"); }
+      }
+      window.onerror = function (m) { showFatal(m); };
+      window.onunhandledrejection = function (ev) { showFatal(ev && ev.reason ? String(ev.reason) : "Promise error"); };
+
+      function boot() {
+        try {
+          loadState();
+          initIDB().then(function () {
+            document.getElementById("fatal-reset").onclick = function () { safeClearLS(LS_KEY); location.reload(); };
+            window.addEventListener("online", updatePwaStatusBadge);
+            window.addEventListener("offline", updatePwaStatusBadge);
+            window.addEventListener("resize", function () { if (activeTab === "preview") applyScale(); });
+            renderChrome();
+            renderActiveTab();
+            if (!state.profile.setupDone) openSetupWizard();
+          });
+        } catch (e) { showFatal(e.message || String(e)); }
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+      else boot();
+    })();
+  </script>
+
+  <!-- Safe Service Worker Registration (HTTPS / localhost only) -->
+  <script>
+    try {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+        });
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
